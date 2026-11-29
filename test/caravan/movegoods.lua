@@ -49,6 +49,7 @@ local function run_check()
             w.subviews.inside_containers:setOption(inside and 'Yes' or 'No')
             w.subviews.group_items:setOption(group and 'Yes' or 'No')
             w:cache_choices()
+            w:finish_scans()
             expect.eq(expected_pending(w), w.value_pending)
         end
     end
@@ -85,6 +86,7 @@ function test.marks_persist_across_filter_views()
             w.subviews.inside_containers:setOption(inside and 'Yes' or 'No')
             w.subviews.group_items:setOption(group and 'Yes' or 'No')
             w:cache_choices()
+            w:finish_scans()
             local c = find_choice(w, marked_id)
             if c then expect.true_(c.data.items[marked_id].pending) end
         end

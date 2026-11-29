@@ -149,6 +149,14 @@ function MoveGoods:init()
     self.marked = {}
     self.item_values = {}
     self.items_by_id = {}
+    -- maps each item id to the shared choice data tables that contain it so
+    -- toggles can be propagated without rescanning the choice lists
+    self.datas_by_item = {}
+    -- items are scanned incrementally so the UI stays responsive on forts
+    -- with many items; scan_queued holds the inside_containers settings that
+    -- are waiting to be built and self.scan holds the in-progress scan
+    self.scan_queued = {}
+    self.on_render = self:callback('pump_scan')
 
     self.animal_ethics, self.wood_ethics = get_ethics_restrictions()
     self.banned_items = common.get_banned_items()
@@ -287,6 +295,19 @@ function MoveGoods:init()
                 widgets.Label{
                     frame={l=0, t=2},
                     text='Click to mark/unmark for trade. Shift click to mark/unmark a range of items.',
+                },
+                widgets.Label{
+                    view_id='scan_status',
+                    frame={r=0, t=0},
+                    auto_width=true,
+                    visible=function()
+                        return self.scan ~= nil or next(self.scan_queued) ~= nil
+                    end,
+                    text={{text=function()
+                        local scan = self.scan
+                        if not scan then return 'Scanning items...' end
+                        return ('Scanning items... %d/%d'):format(scan.cursor, scan.total)
+                    end}},
                 },
                 widgets.HotkeyLabel{
                     frame={l=0, b=0},
@@ -486,15 +507,49 @@ local function get_distance(bld, pos)
     return math.max(math.abs(bld.centerx - pos.x), math.abs(bld.centery - pos.y)) + math.abs(bld.z - pos.z)
 end
 
+-- item scanning runs incrementally in a coroutine so the UI stays responsive
+-- on forts with a large number of items. the coroutine yields after each time
+-- slice and is resumed once per rendered frame by pump_scan().
+local SCAN_TIME_BUDGET_MS = 10
+local SCAN_TIME_CHECK = 32
+
+function MoveGoods:request_scan(inside_containers)
+    -- a single scan builds both the grouped and ungrouped choice lists for
+    -- its inside_containers setting
+    if self.choices_cache[get_cache_index(true, inside_containers)] then return end
+    if self.scan and self.scan.inside_containers == inside_containers then return end
+    self.scan_queued[inside_containers] = true
+end
+
 function MoveGoods:cache_choices()
     local group_items = self.subviews.group_items:getOptionValue()
     local inside_containers = self.subviews.inside_containers:getOptionValue()
     local cache_idx = get_cache_index(group_items, inside_containers)
-    if self.choices_cache[cache_idx] then return self.choices_cache[cache_idx] end
+    if not self.choices_cache[cache_idx] then
+        -- request the lists to be built asynchronously; the visible choices
+        -- will be populated when the scan completes
+        self:request_scan(inside_containers)
+        return nil
+    end
+    return self.choices_cache[cache_idx]
+end
 
+-- scans all items and builds the grouped and ungrouped choice lists for the
+-- scan's inside_containers setting. runs inside a coroutine and yields after
+-- each time slice so the UI does not stall while the lists are built.
+function MoveGoods:build_choices(scan)
+    local inside_containers = scan.inside_containers
     local pending = self.pending_item_ids
     local groups = {}
-    for _, item in ipairs(df.global.world.items.other.IN_PLAY) do
+    local items = df.global.world.items.other.IN_PLAY
+    local deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+    for i = 0, #items - 1 do
+        if i % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
+            scan.cursor = i
+            coroutine.yield()
+            deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+        end
+        local item = items[i]
         if not item or not is_tradeable_item(item, self.depot) then goto continue end
         if inside_containers and is_container(item) and contains_non_liquid_powder(item) then
             goto continue
@@ -568,17 +623,33 @@ function MoveGoods:cache_choices()
         ::continue::
     end
 
+    scan.cursor = #items
+
     local group_choices, nogroup_choices = {}, {}
     local cache_threshold = common.get_threshold(common.get_broker_skill())
+    local processed = 0
     for _, group in pairs(groups) do
         local data = group.data
         for item_id, item_data in pairs(data.items) do
+            -- index the shared data tables that contain each item so toggles
+            -- can be propagated without rescanning the choice lists
+            local datas = self.datas_by_item[item_id]
+            if not datas then
+                datas = {}
+                self.datas_by_item[item_id] = datas
+            end
+            datas[data] = true
             local nogroup_choice = copyall(group)
             nogroup_choice.icon = curry(get_entry_icon, data, item_id)
             nogroup_choice.text = make_choice_text(item_data.item.flags.in_building,
                 data.dist, data.per_item_value, 1, data.desc, cache_threshold)
             nogroup_choice.item_id = item_id
             table.insert(nogroup_choices, nogroup_choice)
+            processed = processed + 1
+            if processed % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
+                coroutine.yield()
+                deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+            end
         end
         data.total_value = data.per_item_value * data.quantity
         group.text = make_choice_text(data.num_at_depot == data.quantity, data.dist,
@@ -595,15 +666,53 @@ function MoveGoods:cache_choices()
         if is_marked then
             self.value_pending = self.value_pending + (self.item_values[item_id] or 0)
         end
+        processed = processed + 1
+        if processed % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
+            coroutine.yield()
+            deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+        end
     end
 
     self.choices_cache[get_cache_index(true, inside_containers)] = group_choices
     self.choices_cache[get_cache_index(false, inside_containers)] = nogroup_choices
-    return self.choices_cache[cache_idx]
+end
+
+-- starts the next queued scan or resumes the in-progress scan. called once
+-- per rendered frame via the on_render hook so the UI stays responsive while
+-- the choice lists are being built.
+function MoveGoods:pump_scan()
+    if not self.scan then
+        local inside_containers = next(self.scan_queued)
+        if inside_containers == nil then return end
+        self.scan_queued[inside_containers] = nil
+        local scan = {
+            inside_containers=inside_containers,
+            cursor=0,
+            total=#df.global.world.items.other.IN_PLAY,
+        }
+        scan.coro = coroutine.create(function() self:build_choices(scan) end)
+        self.scan = scan
+    end
+    -- the choice list is still being built; don't show 'No matches'
+    self.subviews.list.not_found.visible = false
+    local ok, err = coroutine.resume(self.scan.coro)
+    if not ok then error(err, 0) end
+    if coroutine.status(self.scan.coro) == 'dead' then
+        self.scan = nil
+        self:refresh_list()
+    end
+end
+
+-- runs all queued scans to completion, ensuring items_by_id is populated for
+-- every item that could have been marked
+function MoveGoods:finish_scans()
+    while self.scan ~= nil or next(self.scan_queued) ~= nil do
+        self:pump_scan()
+    end
 end
 
 function MoveGoods:get_choices()
-    local raw_choices = self:cache_choices()
+    local raw_choices = self:cache_choices() or {}
     local choices = {}
     local include_forbidden = not self.subviews.hide_forbidden:getOptionValue()
     local provenance = self.subviews.provenance:getOptionValue()
@@ -675,29 +784,32 @@ function MoveGoods:get_choices()
 end
 
 -- keeps the marked flag consistent in every cached choice list that contains
--- this item so other filter views reflect the toggle
+-- this item so other filter views reflect the toggle. the items tables are
+-- shared between the grouped and ungrouped lists, so updating each data table
+-- once updates every row that displays it.
 function MoveGoods:sync_marked(item_id)
     local marked = self.marked[item_id]
-    for _, choices in pairs(self.choices_cache) do
-        for _, choice in ipairs(choices) do
-            local items = choice.data.items
-            if items[item_id] then
-                items[item_id].pending = marked
-                local selected = 0
-                for _, item_data in pairs(items) do
-                    if item_data.pending then selected = selected + 1 end
-                end
-                choice.data.selected = selected
-            end
+    local pending_changed = false
+    for data in pairs(self.datas_by_item[item_id] or {}) do
+        local item_data = data.items[item_id]
+        if item_data.pending ~= marked then
+            item_data.pending = marked
+            data.selected = data.selected + (marked and 1 or -1)
+            pending_changed = true
         end
+    end
+    -- only count the value when the item's effective marked state changed; an
+    -- item that was already pending via the default state gains no value when
+    -- it is explicitly marked
+    if pending_changed then
+        self.value_pending = self.value_pending +
+            (self.item_values[item_id] or 0) * (marked and 1 or -1)
     end
 end
 
 function MoveGoods:set_marked(item_id, marked)
     if self.marked[item_id] == marked then return end
     self.marked[item_id] = marked
-    self.value_pending = self.value_pending +
-            (self.item_values[item_id] or 0) * (marked and 1 or -1)
     self:sync_marked(item_id)
 end
 
@@ -787,7 +899,8 @@ function MoveGoodsModal:onDismiss()
     local depot = self.depot
     if not depot then return end
     local move_goods = self.subviews.move_goods
-    move_goods:cache_choices()  -- make sure marked/items_by_id are populated
+    -- every id in marked comes from a completed scan, so items_by_id is
+    -- already populated for all of them even if a scan is still running
     local pending = self.pending_item_ids
     for item_id, marked in pairs(move_goods.marked) do
         local item = move_goods.items_by_id[item_id]
