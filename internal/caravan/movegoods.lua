@@ -559,7 +559,7 @@ end
 local SCAN_TIME_BUDGET_MS = 10
 local SCAN_TIME_CHECK = 32
 
-function MoveGoods:request_scan(inside_containers)
+function MoveGoods:request_scan(inside_containers, group_items)
     if not self.choices_cache[get_cache_index(true, inside_containers)] then
         -- a scan builds the grouped choice list for its inside_containers
         -- setting; the ungrouped list is built lazily on demand afterwards
@@ -567,12 +567,14 @@ function MoveGoods:request_scan(inside_containers)
                 and self.scan.kind == 'scan') then
             self.scan_queued[inside_containers] = true
         end
-        return
     end
-    if not self.choices_cache[get_cache_index(false, inside_containers)]
+    if not group_items
+            and not self.choices_cache[get_cache_index(false, inside_containers)]
             and not (self.scan and self.scan.inside_containers == inside_containers
                 and self.scan.kind == 'nogroup') then
-        -- the grouped list exists; queue the ungrouped list to be built
+        -- the ungrouped list was requested; queue it to be built. scans always
+        -- drain before nogroup builds, so the source grouped list will exist
+        -- by the time it runs even if its scan was just queued above
         self.nogroup_queued[inside_containers] = true
     end
 end
@@ -584,7 +586,7 @@ function MoveGoods:cache_choices()
     if not self.choices_cache[cache_idx] then
         -- request the lists to be built asynchronously; the visible choices
         -- will be populated when the scan completes
-        self:request_scan(inside_containers)
+        self:request_scan(inside_containers, group_items)
         return nil
     end
     return self.choices_cache[cache_idx]
