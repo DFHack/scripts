@@ -31,7 +31,7 @@ Template for new versions:
 ## New Features
 
 ## Fixes
-- `caravan`: fix UI freeze in the ``Move goods to/from depot`` dialog when marking or unmarking large item groups; item lists are now built incrementally so the UI stays responsive
+- `caravan`: fix UI freeze in the ``Move goods to/from depot`` dialog when marking or unmarking large item groups; item lists are now built incrementally so the UI stays responsive, and the item scan itself is faster
 
 ## Misc Improvements
 

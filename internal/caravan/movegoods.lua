@@ -153,9 +153,11 @@ function MoveGoods:init()
     -- toggles can be propagated without rescanning the choice lists
     self.datas_by_item = {}
     -- items are scanned incrementally so the UI stays responsive on forts
-    -- with many items; scan_queued holds the inside_containers settings that
-    -- are waiting to be built and self.scan holds the in-progress scan
+    -- with many items; scan_queued and nogroup_queued hold the
+    -- inside_containers settings waiting to be built and self.scan holds the
+    -- in-progress build
     self.scan_queued = {}
+    self.nogroup_queued = {}
     self.on_render = self:callback('pump_scan')
 
     self.animal_ethics, self.wood_ethics = get_ethics_restrictions()
@@ -302,11 +304,13 @@ function MoveGoods:init()
                     auto_width=true,
                     visible=function()
                         return self.scan ~= nil or next(self.scan_queued) ~= nil
+                            or next(self.nogroup_queued) ~= nil
                     end,
                     text={{text=function()
                         local scan = self.scan
                         if not scan then return 'Scanning items...' end
-                        return ('Scanning items... %d/%d'):format(scan.cursor, scan.total)
+                        local label = scan.kind == 'nogroup' and 'Building item list' or 'Scanning items'
+                        return ('%s... %d/%d'):format(label, scan.cursor, scan.total)
                     end}},
                 },
                 widgets.HotkeyLabel{
@@ -377,43 +381,74 @@ local function is_container(item)
     )
 end
 
-local function is_tradeable_item(item, depot)
-    if item.flags.hostile or
-        item.flags.removed or
-        item.flags.dead_dwarf or
-        item.flags.spider_web or
-        item.flags.construction or
-        item.flags.encased or
-        item.flags.murder or
-        item.flags.trader or
-        item.flags.owned or
-        item.flags.garbage_collect or
-        item.flags.on_fire
+-- dfhack.items.getPosition returns an unpacked triple or nil; repack it so
+-- the result can be reused for the distance column and tile keys. for items
+-- not in an inventory the C++ just returns item->pos, so read the field
+-- directly and only pay for the call when the ref walk can differ.
+local function item_pos(item, flags)
+    if flags.in_inventory then
+        local x, y, z = dfhack.items.getPosition(item)
+        return x and xyz2pos(x, y, z) or nil
+    end
+    -- field read mirrors the C++ return; invalid coords read as -30000
+    local pos = item.pos
+    return pos.x ~= -30000 and pos or nil
+end
+
+-- returns the item's position if it is tradeable, or false if not. returning
+-- the position lets callers reuse it for the distance column instead of
+-- walking the item refs again. walkable_cache memoizes the (expensive)
+-- canWalkBetween check per tile since stockpile items cluster heavily.
+local function is_tradeable_item(item, depot, depot_pos, walkable_cache)
+    local flags = item.flags
+    if flags.hostile or
+        flags.removed or
+        flags.dead_dwarf or
+        flags.spider_web or
+        flags.construction or
+        flags.encased or
+        flags.murder or
+        flags.trader or
+        flags.owned or
+        flags.garbage_collect or
+        flags.on_fire
     then
         return false
     end
-    if item.flags.in_inventory then
+    if flags.in_inventory then
         local gref = dfhack.items.getGeneralRef(item, df.general_ref_type.CONTAINED_IN_ITEM)
         if not gref then return false end
         if not is_container(gref:getItem()) or item:isLiquidPowder() then
             return false
         end
     end
-    if item.flags.in_job then
+    if flags.in_job then
         local spec_ref = dfhack.items.getSpecificRef(item, df.specific_ref_type.JOB)
-        if not spec_ref then return true end
-        return spec_ref.data.job.job_type == df.job_type.BringItemToDepot
+        if not spec_ref then return item_pos(item, flags) or false end
+        if spec_ref.data.job.job_type ~= df.job_type.BringItemToDepot then return false end
+        return item_pos(item, flags) or false
     end
-    if item.flags.in_building then
+    if flags.in_building then
         if dfhack.items.getHolderBuilding(item) ~= depot then return false end
         for _, contained_item in ipairs(depot.contained_items) do
-            if contained_item.use_mode == df.building_item_role_type.TEMP then return true end
+            if contained_item.use_mode == df.building_item_role_type.TEMP then
+                return item_pos(item, flags) or false
+            end
             -- building construction materials
             if item == contained_item.item then return false end
         end
     end
-    return dfhack.maps.canWalkBetween(xyz2pos(dfhack.items.getPosition(item)),
-        xyz2pos(depot.centerx, depot.centery, depot.z))
+    local pos = item_pos(item, flags)
+    if not pos then return false end
+    -- items on the same tile share walkability; memoize per tile since the
+    -- check is expensive and stockpiles cluster many items onto few tiles
+    local tile_key = (pos.x*1024 + pos.y)*1024 + pos.z + 64
+    local walkable = walkable_cache[tile_key]
+    if walkable == nil then
+        walkable = dfhack.maps.canWalkBetween(pos, depot_pos)
+        walkable_cache[tile_key] = walkable
+    end
+    return walkable and pos or false
 end
 
 local function get_entry_icon(data, item_id)
@@ -439,7 +474,7 @@ local function is_ethical_item(item, animal_ethics, wood_ethics)
         (not wood_ethics or not common.has_wood(item))
 end
 
-local function is_ethical_product(item, animal_ethics, wood_ethics)
+local function is_ethical_product(item, animal_ethics, wood_ethics, contained)
     if not animal_ethics and not wood_ethics then return true end
 
     -- if item is not a container or is an empty container, then the ethics is not mixed
@@ -449,7 +484,7 @@ local function is_ethical_product(item, animal_ethics, wood_ethics)
     if not item.flags.container then
         return has_ethical, is_mixed
     end
-    local contained_items = dfhack.items.getContainedItems(item)
+    local contained_items = contained or dfhack.items.getContainedItems(item)
     if #contained_items == 0 then
         return has_ethical, is_mixed
     end
@@ -480,10 +515,10 @@ local function is_ethical_product(item, animal_ethics, wood_ethics)
     return has_ethical, is_mixed
 end
 
-local function make_container_search_key(item, desc)
+local function make_container_search_key(item, desc, contained)
     local words = {}
     common.add_words(words, desc)
-    for _, contained_item in ipairs(dfhack.items.getContainedItems(item)) do
+    for _, contained_item in ipairs(contained or dfhack.items.getContainedItems(item)) do
         common.add_words(words, dfhack.items.getReadableDescription(contained_item))
     end
     return table.concat(words, ' ')
@@ -496,8 +531,19 @@ local function get_cache_index(group_items, inside_containers)
     return val
 end
 
-local function contains_non_liquid_powder(container)
-    for _, item in ipairs(dfhack.items.getContainedItems(container)) do
+local EMPTY_CONTAINED = {}
+
+-- descriptions for these item types depend on fields that the surrogate
+-- description key does not cover (e.g. which body part a corpse piece is), so
+-- they are always computed directly
+local NO_DESC_CACHE_TYPES = {
+    [df.item_type.CORPSE] = true,
+    [df.item_type.CORPSEPIECE] = true,
+    [df.item_type.REMAINS] = true,
+}
+
+local function contains_non_liquid_powder(container, contained)
+    for _, item in ipairs(contained or dfhack.items.getContainedItems(container)) do
         if not item:isLiquidPowder() then return true end
     end
     return false
@@ -514,11 +560,21 @@ local SCAN_TIME_BUDGET_MS = 10
 local SCAN_TIME_CHECK = 32
 
 function MoveGoods:request_scan(inside_containers)
-    -- a single scan builds both the grouped and ungrouped choice lists for
-    -- its inside_containers setting
-    if self.choices_cache[get_cache_index(true, inside_containers)] then return end
-    if self.scan and self.scan.inside_containers == inside_containers then return end
-    self.scan_queued[inside_containers] = true
+    if not self.choices_cache[get_cache_index(true, inside_containers)] then
+        -- a scan builds the grouped choice list for its inside_containers
+        -- setting; the ungrouped list is built lazily on demand afterwards
+        if not (self.scan and self.scan.inside_containers == inside_containers
+                and self.scan.kind == 'scan') then
+            self.scan_queued[inside_containers] = true
+        end
+        return
+    end
+    if not self.choices_cache[get_cache_index(false, inside_containers)]
+            and not (self.scan and self.scan.inside_containers == inside_containers
+                and self.scan.kind == 'nogroup') then
+        -- the grouped list exists; queue the ungrouped list to be built
+        self.nogroup_queued[inside_containers] = true
+    end
 end
 
 function MoveGoods:cache_choices()
@@ -534,15 +590,30 @@ function MoveGoods:cache_choices()
     return self.choices_cache[cache_idx]
 end
 
--- scans all items and builds the grouped and ungrouped choice lists for the
--- scan's inside_containers setting. runs inside a coroutine and yields after
--- each time slice so the UI does not stall while the lists are built.
+-- scans all items and builds the grouped choice list for the scan's
+-- inside_containers setting; the ungrouped list is built lazily by
+-- build_nogroup if it is ever requested. runs inside a coroutine and yields
+-- after each time slice so the UI does not stall while the list is built.
 function MoveGoods:build_choices(scan)
     local inside_containers = scan.inside_containers
     local pending = self.pending_item_ids
     local groups = {}
     local items = df.global.world.items.other.IN_PLAY
     local deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+    local depot_pos = xyz2pos(self.depot.centerx, self.depot.centery, self.depot.z)
+    -- skip per-item ban checks entirely when nothing can be banned or risky
+    local need_ban_scan = #df.global.world.mandates.all > 0 or next(self.risky_items) ~= nil
+    -- trade requests require an active caravan
+    local has_caravans = #df.global.plotinfo.caravans > 0
+    -- dfhack.items module calls are expensive (~100us each), so expensive
+    -- per-item results are memoized: walkability per tile, descriptions and
+    -- values per surrogate key of cheap item fields
+    local walkable_cache = {}
+    local desc_cache = {}
+    local value_cache = {}
+    -- only some item classes have a 'name' field; probing it errors on others,
+    -- so capability is determined once per item type
+    local name_capable_by_type = {}
     for i = 0, #items - 1 do
         if i % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
             scan.cursor = i
@@ -550,57 +621,110 @@ function MoveGoods:build_choices(scan)
             deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
         end
         local item = items[i]
-        if not item or not is_tradeable_item(item, self.depot) then goto continue end
-        if inside_containers and is_container(item) and contains_non_liquid_powder(item) then
-            goto continue
-        elseif not inside_containers and item.flags.in_inventory then
+        if not item then goto continue end
+        local flags = item.flags
+        -- skip contained items early; they are the bulk of items in play on
+        -- large forts and are not shown in this view
+        if not inside_containers and flags.in_inventory then goto continue end
+        local pos = is_tradeable_item(item, self.depot, depot_pos, walkable_cache)
+        if not pos then goto continue end
+        local contained = flags.container and dfhack.items.getContainedItems(item) or EMPTY_CONTAINED
+        if inside_containers and flags.container and is_container(item) and contains_non_liquid_powder(item, contained) then
             goto continue
         end
         local item_id = item.id
-        local value = common.get_perceived_value(item)
+        local wear_level = item:getWear()
+        local item_type = item:getType()
+        local item_subtype = item:getSubtype()
+        local quality = item:getQuality()
+        -- most items share a description and value with identical items, so
+        -- only compute the (expensive) readable description and value once per
+        -- distinct surrogate. items whose desc or value can vary independently
+        -- (artifacts, named, improved or written-on items, corpse pieces,
+        -- magical items, containers) are always computed.
+        local name_capable = name_capable_by_type[item_type]
+        if name_capable == nil then
+            name_capable = pcall(function() return item.name.has_name end)
+            name_capable_by_type[item_type] = name_capable
+        end
+        local can_desc_cache = not (flags.artifact or item:hasWriting() or item:hasImprovements()
+                or NO_DESC_CACHE_TYPES[item_type]
+                or (name_capable and item.name.has_name))
+        -- value also varies with container contents and magic powers
+        local can_value_cache = can_desc_cache and not flags.container and not item:getMagic()
+        local cache_key
+        if can_desc_cache then
+            cache_key = ('%d/%d/%d/%d/%d/%d/%d/%d/%d'):format(
+                item_type, item_subtype, item:getMaterial(), item:getMaterialIndex(),
+                quality, wear_level, item:getStackSize(),
+                flags.foreign and 1 or 0, flags.rotten and 1 or 0)
+        end
+        local value
+        if can_value_cache then
+            value = value_cache[cache_key]
+            if not value then
+                value = common.get_perceived_value(item, nil, contained)
+                value_cache[cache_key] = value
+            end
+        else
+            value = common.get_perceived_value(item, nil, contained)
+        end
         if value <= 0 then goto continue end
         self.item_values[item_id] = value
         self.items_by_id[item_id] = item
         -- explicit user marks win; otherwise fall back to the initial state
         local is_pending = self.marked[item_id]
         if is_pending == nil then
-            is_pending = not not pending[item_id] or item.flags.in_building
+            is_pending = not not pending[item_id] or flags.in_building
         end
-        local dist = get_distance(self.depot, xyz2pos(dfhack.items.getPosition(item)))
-        local is_forbidden = item.flags.forbid
-        local is_banned, is_risky = common.scan_banned(item, self.risky_items)
-        local is_requested = dfhack.items.isRequestedTradeGood(item)
-        local wear_level = item:getWear()
-        local desc = dfhack.items.getReadableDescription(item)
-        local key = ('%s/%d'):format(desc, value)
-        if groups[key] then
-            local group = groups[key]
-            group.data.items[item_id] = {item=item, pending=is_pending, banned=is_banned, requested=is_requested}
-            group.data.quantity = group.data.quantity + 1
-            group.data.dist = math.min(group.data.dist or math.huge, dist)
-            group.data.selected = group.data.selected + (is_pending and 1 or 0)
-            group.data.num_at_depot = group.data.num_at_depot + (item.flags.in_building and 1 or 0)
-            group.data.has_forbidden = group.data.has_forbidden or is_forbidden
-            group.data.has_banned = group.data.has_banned or is_banned
-            group.data.has_risky = group.data.has_risky or is_risky
-            group.data.has_requested = group.data.has_requested or is_requested
+        local dist = get_distance(self.depot, pos)
+        local is_forbidden = flags.forbid
+        local is_banned, is_risky = false, false
+        if need_ban_scan then
+            is_banned, is_risky = common.scan_banned(item, self.risky_items, contained)
+        end
+        local is_requested = has_caravans and dfhack.items.isRequestedTradeGood(item)
+        local desc
+        if can_desc_cache then
+            desc = desc_cache[cache_key]
+            if not desc then
+                desc = dfhack.items.getReadableDescription(item)
+                desc_cache[cache_key] = desc
+            end
         else
-            local has_ethical, is_ethical_mixed = is_ethical_product(item, self.animal_ethics, self.wood_ethics)
-            local data = {
+            desc = dfhack.items.getReadableDescription(item)
+        end
+        local subgroups = groups[desc]
+        local group = subgroups and subgroups[value]
+        local data
+        if group then
+            data = group.data
+            data.items[item_id] = {item=item, pending=is_pending, banned=is_banned, requested=is_requested}
+            data.quantity = data.quantity + 1
+            data.dist = math.min(data.dist or math.huge, dist)
+            data.selected = data.selected + (is_pending and 1 or 0)
+            data.num_at_depot = data.num_at_depot + (flags.in_building and 1 or 0)
+            data.has_forbidden = data.has_forbidden or is_forbidden
+            data.has_banned = data.has_banned or is_banned
+            data.has_risky = data.has_risky or is_risky
+            data.has_requested = data.has_requested or is_requested
+        else
+            local has_ethical, is_ethical_mixed = is_ethical_product(item, self.animal_ethics, self.wood_ethics, contained)
+            data = {
                 desc=desc,
                 per_item_value=value,
                 item=item, -- a representative item that we can use for filtering later
                 items={[item_id]={item=item, pending=is_pending, banned=is_banned, risky=is_risky, requested=is_requested}},
-                item_type=item:getType(),
-                item_subtype=item:getSubtype(),
+                item_type=item_type,
+                item_subtype=item_subtype,
                 quantity=1,
-                quality=item.flags.artifact and 6 or item:getQuality(),
+                quality=flags.artifact and 6 or quality,
                 dist=dist,
                 wear=wear_level,
                 selected=is_pending and 1 or 0,
-                num_at_depot=item.flags.in_building and 1 or 0,
+                num_at_depot=flags.in_building and 1 or 0,
                 has_forbidden=is_forbidden,
-                has_foreign=item.flags.foreign,
+                has_foreign=flags.foreign,
                 has_banned=is_banned,
                 has_risky=is_risky,
                 has_requested=is_requested,
@@ -608,8 +732,8 @@ function MoveGoods:build_choices(scan)
                 ethical_mixed=is_ethical_mixed,
             }
             local search_key
-            if not inside_containers and is_container(item) then
-                search_key = make_container_search_key(item, desc)
+            if not inside_containers and flags.container and is_container(item) then
+                search_key = make_container_search_key(item, desc, contained)
             else
                 search_key = common.make_search_key(desc)
             end
@@ -618,43 +742,36 @@ function MoveGoods:build_choices(scan)
                 icon=curry(get_entry_icon, data),
                 data=data,
             }
-            groups[key] = entry
+            if not subgroups then
+                subgroups = {}
+                groups[desc] = subgroups
+            end
+            subgroups[value] = entry
         end
+        -- index the shared data table containing this item so toggles can be
+        -- propagated without rescanning the choice lists
+        local datas = self.datas_by_item[item_id]
+        if not datas then
+            datas = {}
+            self.datas_by_item[item_id] = datas
+        end
+        datas[data] = true
         ::continue::
     end
 
     scan.cursor = #items
 
-    local group_choices, nogroup_choices = {}, {}
+    local group_choices = {}
     local cache_threshold = common.get_threshold(common.get_broker_skill())
     local processed = 0
-    for _, group in pairs(groups) do
-        local data = group.data
-        for item_id, item_data in pairs(data.items) do
-            -- index the shared data tables that contain each item so toggles
-            -- can be propagated without rescanning the choice lists
-            local datas = self.datas_by_item[item_id]
-            if not datas then
-                datas = {}
-                self.datas_by_item[item_id] = datas
-            end
-            datas[data] = true
-            local nogroup_choice = copyall(group)
-            nogroup_choice.icon = curry(get_entry_icon, data, item_id)
-            nogroup_choice.text = make_choice_text(item_data.item.flags.in_building,
-                data.dist, data.per_item_value, 1, data.desc, cache_threshold)
-            nogroup_choice.item_id = item_id
-            table.insert(nogroup_choices, nogroup_choice)
-            processed = processed + 1
-            if processed % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
-                coroutine.yield()
-                deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
-            end
+    for _, subgroups in pairs(groups) do
+        for _, group in pairs(subgroups) do
+            local data = group.data
+            data.total_value = data.per_item_value * data.quantity
+            group.text = make_choice_text(data.num_at_depot == data.quantity, data.dist,
+                data.total_value, data.quantity, data.desc, cache_threshold)
+            table.insert(group_choices, group)
         end
-        data.total_value = data.per_item_value * data.quantity
-        group.text = make_choice_text(data.num_at_depot == data.quantity, data.dist,
-            data.total_value, data.quantity, data.desc, cache_threshold)
-        table.insert(group_choices, group)
     end
 
     self.value_pending = 0
@@ -674,39 +791,89 @@ function MoveGoods:build_choices(scan)
     end
 
     self.choices_cache[get_cache_index(true, inside_containers)] = group_choices
+    -- any ungrouped list built from an older scan holds stale data tables
+    self.choices_cache[get_cache_index(false, inside_containers)] = nil
+end
+
+-- expands the grouped choice list for the scan's inside_containers setting
+-- into the ungrouped per-item list. run lazily the first time the ungrouped
+-- view is requested since it costs one row per tradeable item.
+function MoveGoods:build_nogroup(scan)
+    local inside_containers = scan.inside_containers
+    local group_choices = self.choices_cache[get_cache_index(true, inside_containers)]
+    if not group_choices then return end
+    local nogroup_choices = {}
+    local cache_threshold = common.get_threshold(common.get_broker_skill())
+    local deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+    local processed = 0
+    for _, group in ipairs(group_choices) do
+        local data = group.data
+        for item_id, item_data in pairs(data.items) do
+            local nogroup_choice = copyall(group)
+            nogroup_choice.icon = curry(get_entry_icon, data, item_id)
+            nogroup_choice.text = make_choice_text(item_data.item.flags.in_building,
+                data.dist, data.per_item_value, 1, data.desc, cache_threshold)
+            nogroup_choice.item_id = item_id
+            table.insert(nogroup_choices, nogroup_choice)
+            processed = processed + 1
+            scan.cursor = processed
+            if processed % SCAN_TIME_CHECK == 0 and dfhack.getTickCount() >= deadline then
+                coroutine.yield()
+                deadline = dfhack.getTickCount() + SCAN_TIME_BUDGET_MS
+            end
+        end
+    end
     self.choices_cache[get_cache_index(false, inside_containers)] = nogroup_choices
 end
 
--- starts the next queued scan or resumes the in-progress scan. called once
--- per rendered frame via the on_render hook so the UI stays responsive while
--- the choice lists are being built.
+-- starts the next queued scan or nogroup build, or resumes the in-progress
+-- one. called once per rendered frame via the on_render hook so the UI stays
+-- responsive while the choice lists are being built.
 function MoveGoods:pump_scan()
     if not self.scan then
         local inside_containers = next(self.scan_queued)
-        if inside_containers == nil then return end
-        self.scan_queued[inside_containers] = nil
+        local kind = 'scan'
+        if inside_containers == nil then
+            inside_containers = next(self.nogroup_queued)
+            if inside_containers == nil then return end
+            self.nogroup_queued[inside_containers] = nil
+            kind = 'nogroup'
+        else
+            self.scan_queued[inside_containers] = nil
+        end
         local scan = {
             inside_containers=inside_containers,
+            kind=kind,
             cursor=0,
-            total=#df.global.world.items.other.IN_PLAY,
         }
-        scan.coro = coroutine.create(function() self:build_choices(scan) end)
+        if kind == 'nogroup' then
+            local total = 0
+            for _, group in ipairs(self.choices_cache[get_cache_index(true, inside_containers)] or {}) do
+                total = total + group.data.quantity
+            end
+            scan.total = total
+            scan.coro = coroutine.create(function() self:build_nogroup(scan) end)
+        else
+            scan.total = #df.global.world.items.other.IN_PLAY
+            scan.coro = coroutine.create(function() self:build_choices(scan) end)
+        end
         self.scan = scan
     end
     -- the choice list is still being built; don't show 'No matches'
     self.subviews.list.not_found.visible = false
     local ok, err = coroutine.resume(self.scan.coro)
-    if not ok then error(err, 0) end
     if coroutine.status(self.scan.coro) == 'dead' then
         self.scan = nil
         self:refresh_list()
     end
+    if not ok then error(err, 0) end
 end
 
 -- runs all queued scans to completion, ensuring items_by_id is populated for
 -- every item that could have been marked
 function MoveGoods:finish_scans()
-    while self.scan ~= nil or next(self.scan_queued) ~= nil do
+    while self.scan ~= nil or next(self.scan_queued) ~= nil
+            or next(self.nogroup_queued) ~= nil do
         self:pump_scan()
     end
 end
