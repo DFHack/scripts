@@ -46,8 +46,9 @@ local function run_check()
     local w = movegoods.MoveGoods{pending_item_ids=ids, depot=depot}
     for _, inside in ipairs{false, true} do
         for _, group in ipairs{false, true} do
-            w.subviews.inside_containers:setOption(inside and 'Yes' or 'No')
-            w.subviews.group_items:setOption(group and 'Yes' or 'No')
+            -- setOption matches option values, not labels
+            w.subviews.inside_containers:setOption(inside)
+            w.subviews.group_items:setOption(group)
             w:cache_choices()
             w:finish_scans()
             expect.eq(expected_pending(w), w.value_pending)
@@ -83,8 +84,9 @@ function test.marks_persist_across_filter_views()
     for idx in pairs(w.choices_cache) do w.choices_cache[idx] = nil end
     for _, inside in ipairs{false, true} do
         for _, group in ipairs{false, true} do
-            w.subviews.inside_containers:setOption(inside and 'Yes' or 'No')
-            w.subviews.group_items:setOption(group and 'Yes' or 'No')
+            -- setOption matches option values, not labels
+            w.subviews.inside_containers:setOption(inside)
+            w.subviews.group_items:setOption(group)
             w:cache_choices()
             w:finish_scans()
             local c = find_choice(w, marked_id)
