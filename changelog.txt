@@ -29,6 +29,7 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `gui/notify`: new notification type: stuck invasion; warns when all units of an announced invasion are stuck off the map, which blocks migrant waves, caravans, and diplomats; click for the option to run `fix/retrieve-units`
 
 ## Fixes
 - `exterminate`: now works in arena mode; all active arena units are valid targets (there is no friendly/dangerous distinction in the arena), corpses are skipped, and the adventure arena player unit is never mass-exterminated
