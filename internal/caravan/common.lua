@@ -92,14 +92,12 @@ function obfuscate_value(value, threshold)
     return ('%s?'):format(estimate(threshold*30, 999, 1000))
 end
 
-local EMPTY_CONTAINED = {}
-
 -- takes into account trade agreements. contained is an optional precomputed
 -- contents list so callers that scan many items can look it up once per item.
 function get_perceived_value(item, caravan_state, contained)
     local value = dfhack.items.getValue(item, caravan_state)
     if not contained then
-        contained = item.flags.container and dfhack.items.getContainedItems(item) or EMPTY_CONTAINED
+        contained = dfhack.items.getContainedItems(item)
     end
     for _,contained_item in ipairs(contained) do
         value = value + dfhack.items.getValue(contained_item, caravan_state)
@@ -628,7 +626,7 @@ function scan_banned(item, risky_items, contained)
     if not dfhack.items.checkMandates(item) then return true, true end
     if match_risky(item, risky_items) then return false, true end
     if not contained then
-        contained = item.flags.container and dfhack.items.getContainedItems(item) or EMPTY_CONTAINED
+        contained = dfhack.items.getContainedItems(item)
     end
     for _,contained_item in ipairs(contained) do
         if not dfhack.items.checkMandates(contained_item) then return true, true end
