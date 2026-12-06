@@ -31,6 +31,7 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `idle-crafting`: no longer assigns crafting jobs to units that have no working grasping body parts (e.g. lost both hands), which would otherwise fail and be reassigned repeatedly
 - `exterminate`: now works in arena mode; all active arena units are valid targets (there is no friendly/dangerous distinction in the arena), corpses are skipped, and the adventure arena player unit is never mass-exterminated
 
 ## Misc Improvements
