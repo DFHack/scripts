@@ -56,8 +56,7 @@ this way.
 When a workshop is designated for idle crafting, this tool will create crafting
 jobs and assign them to idle dwarves who have a need for crafting objects. This
 script respects the setting for permitted general work order labors from the "Workers"
-tab. Dwarves who have no working grasping body parts (e.g. who have lost both
-hands) are skipped, since they cannot complete crafting jobs.
+tab.
 
 For workshops without input stockpile links, bone carving, stonecrafting, and
 clothesmaking (cloth, silk, and yarn crafts) are supported. Stonecrafting is
