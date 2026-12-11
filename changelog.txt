@@ -27,6 +27,7 @@ Template for new versions:
 # Future
 
 ## New Tools
+- `fix/repause`: prevent the game from re-pausing right after the first unpause when "pause on load" is enabled (vanilla bug: uninitialized viewscreen field)
 
 ## New Features
 - `gui/notify`: new notification type: stuck invasion; warns when all units of an announced invasion are stuck off the map, which blocks migrant waves, caravans, and diplomats; click for the option to run `fix/retrieve-units`
