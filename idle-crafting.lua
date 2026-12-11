@@ -348,6 +348,14 @@ function getCraftingNeed(unit, value_if_absent)
     return focus_penalty > 1000 and value_if_absent or -focus_penalty
 end
 
+---checks that unit has at least one working grasping body part (crafting
+---jobs cannot be completed otherwise and would be cancelled repeatedly)
+---@param unit df.unit
+---@return boolean
+function canGrasp(unit)
+    return unit.status2.limbs_grasp_count > 0
+end
+
 local function stop()
     enabled = false
     repeatutil.cancel(GLOBAL_KEY .. 'main')
@@ -424,8 +432,10 @@ end
 ---@return boolean "proceed to next workshop"
 local function processUnit(workshop, idx, unit_id)
     local unit = df.unit.find(unit_id)
-    -- check that unit is still there, not caged or chained, and still has crafting needs
-    if not unit or unit.flags1.caged or unit.flags1.chained or getCraftingNeed(unit, -1) < 0 then
+    -- check that unit is still there, not caged or chained, can still grasp, and still has crafting needs
+    if not unit or unit.flags1.caged or unit.flags1.chained or not canGrasp(unit) or
+        getCraftingNeed(unit, -1) < 0
+    then
         watched[idx][unit_id] = nil
         return false
     elseif not canAccessWorkshop(unit, workshop) then
@@ -564,7 +574,8 @@ local function main_loop()
 
         local crafting_need = getCraftingNeed(unit, nil)
 
-        if not crafting_need then
+        -- units without working grasping parts cannot complete crafting jobs
+        if not crafting_need or not canGrasp(unit) then
             goto next_unit
         end
 
