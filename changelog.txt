@@ -29,8 +29,10 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `gui/notify`: new notification type: stuck invasion; warns when all units of an announced invasion are stuck off the map, which blocks migrant waves, caravans, and diplomats; click for the option to run `fix/retrieve-units`
 
 ## Fixes
+- `caravan`: fix UI freeze in the ``Move goods to/from depot`` dialog when marking or unmarking large item groups; item lists are now built incrementally so the UI stays responsive, and the item scan itself is faster
 - `exterminate`: now works in arena mode; all active arena units are valid targets (there is no friendly/dangerous distinction in the arena), corpses are skipped, and the adventure arena player unit is never mass-exterminated
 
 ## Misc Improvements
