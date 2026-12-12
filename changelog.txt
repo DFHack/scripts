@@ -37,6 +37,7 @@ Template for new versions:
 - `caravan`: fix UI freeze in the ``Move goods to/from depot`` dialog when marking or unmarking large item groups; item lists are now built incrementally so the UI stays responsive, and the item scan itself is faster
 - `idle-crafting`: no longer assigns crafting jobs to units that have no working grasping body parts (e.g. lost both hands), which would otherwise fail and be reassigned repeatedly
 - `exterminate`: now works in arena mode; all active arena units are valid targets (there is no friendly/dangerous distinction in the arena), corpses are skipped, and the adventure arena player unit is never mass-exterminated
+- `caravan`: ``caravan happy`` no longer resets unrelated caravan state, which could break tribute caravans
 
 ## Misc Improvements
 
