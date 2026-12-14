@@ -319,7 +319,18 @@ end
 
 ---@param unit df.unit
 function make_own(unit)
+    -- DF's makeown clears the merchant flag and civ, so note them first
+    local merchant_civ = unit.flags1.merchant and unit.civ_id
     dfhack.units.makeown(unit)
+    if merchant_civ then
+        -- the merchant left its caravan; let the game finalize it
+        for _,car in ipairs(df.global.plotinfo.caravans) do
+            if car.entity == merchant_civ then
+                car.flags.check_cleanup = true
+                break
+            end
+        end
+    end
 
     fix_unit(unit)
     fix_histfig(unit)
