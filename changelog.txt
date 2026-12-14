@@ -27,6 +27,18 @@ Template for new versions:
 # Future
 
 ## New Tools
+
+## New Features
+
+## Fixes
+
+## Misc Improvements
+
+## Removed
+
+# 53.17-r2
+
+## New Tools
 - `fix/repause`: prevent the game from re-pausing right after the first unpause when "pause on load" is enabled (vanilla bug: uninitialized viewscreen field)
 - `dead-noble`: recovers the successor for a fort that has misplaced its baron, count, or duke
 
