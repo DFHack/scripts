@@ -76,8 +76,9 @@ end
 
 function commands.extend(days, ...)
     days = tonumber(days or 7) or qerror('invalid number of days: ' .. days) --luacheck: retype
+    if days < 0 then qerror('number of days cannot be negative: ' .. days) end
     for id, car in pairs(caravans_from_ids{...}) do
-        car.time_remaining = car.time_remaining + (days * 120)
+        car.time_remaining = math.min(car.time_remaining + (days * 120), 32767) -- time_remaining is int16
         bring_back(car)
     end
 end
