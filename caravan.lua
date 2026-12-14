@@ -84,8 +84,9 @@ end
 
 function commands.happy(...)
     for id, car in pairs(caravans_from_ids{...}) do
-        -- all flags default to false
-        car.flags.whole = 0
+        car.flags.seized = false
+        car.flags.offended = false
+        car.flags.greatly_offended = false
         bring_back(car)
     end
 end
