@@ -33,6 +33,7 @@ Template for new versions:
 ## Fixes
 - `caravan`: ``caravan happy`` no longer resets unrelated caravan state, which could break tribute caravans
 - `caravan`: ``caravan extend`` now rejects a negative number of days and no longer overflows the time remaining when given a large number of days
+- `makeown`: converting a merchant now marks the caravan it came with for cleanup
 
 ## Misc Improvements
 
