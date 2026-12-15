@@ -98,7 +98,7 @@ function brainwash_unit(unit, profile)
         -- end IDEAL profile
 
     elseif profile == "GOTH" then
-        insert_preference(unit, df.unitpref_type.LikeMaterial, "CREATURE:DWARF:SKIN")
+        insert_preference(unit, df.unitpref_type.LikeMaterial, "CREATURE_MAT:DWARF:SKIN")
         insert_preference(unit, df.unitpref_type.LikeItem, df.item_type.CORPSE)
         insert_preference(unit, df.unitpref_type.LikeItem, df.item_type.CORPSEPIECE)
         insert_preference(unit, df.unitpref_type.LikeItem, df.item_type.REMAINS)
@@ -196,7 +196,7 @@ function build_all_lists(printflag)
     list_of_items={} -- Type 4 "Likes armor.." (TODO need recursive material decode lists?)
     list_of_items_string=""
     -- [lua]# @dfhack.matinfo.decode(31,1)
-    -- <material 31:1 CREATURE:TOAD_MAN:GUT>
+    -- <material 31:1 CREATURE_MAT:TOAD_MAN:GUT>
     -- [lua]# @dfhack.matinfo.decode(0,1)
     -- <material 0:1 INORGANIC:GOLD>
     for k,v in ipairs(df.item_type) do
