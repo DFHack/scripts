@@ -8,7 +8,8 @@ end
 local xlsxreader = require('plugins.xlsxreader')
 
 local function chomp(line)
-    return line and line:gsub('[\r\n]*$', '') or nil
+    -- also drop a UTF-8 BOM, which spreadsheet apps write when exporting to CSV
+    return line and line:gsub('^\xEF\xBB\xBF', ''):gsub('[\r\n]*$', '') or nil
 end
 
 -- abstract base class for the Reader class tree

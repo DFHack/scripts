@@ -31,6 +31,9 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `quickfort`: ``.csv`` blueprints and ``aliases.txt`` files that start with a UTF-8 byte order mark (as written by some spreadsheet apps and editors) now have their first line read correctly
+- `autonick`: a UTF-8 byte order mark at the start of ``autonick.txt`` is no longer included in the first name
+- `gui/control-panel`: settings in control panel ``.init`` files from 50.11-r4 and earlier are migrated even when the file starts with a UTF-8 byte order mark
 
 ## Misc Improvements
 

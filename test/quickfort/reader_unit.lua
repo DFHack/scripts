@@ -1,3 +1,5 @@
+config.target = 'quickfort'
+
 local r = reqscript('internal/quickfort/reader').unit_test_hooks
 
 function test.module()
@@ -18,6 +20,8 @@ function test.chomp()
     expect.eq('\r ', r.chomp('\r \n'))
     expect.eq('  message  ', r.chomp('  message  \n'))
     expect.eq(' \t message  ', r.chomp(' \t message  \n'))
+    expect.eq('#dig', r.chomp('\xEF\xBB\xBF#dig\r\n'))
+    expect.eq('', r.chomp('\xEF\xBB\xBF'))
 end
 
 MockFile = defclass(MockFile, nil)
