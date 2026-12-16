@@ -43,15 +43,15 @@ Options
     Trigger the command on items with the given material. Examples::
 
         INORGANIC:IRON
-        CREATURE:DWARF:BRAIN
-        PLANT:OAK:WOOD
+        CREATURE_MAT:DWARF:BRAIN
+        PLANT_MAT:OAK:WOOD
 
 ``--contaminant <mat>``
     Trigger the command for items with a given material contaminant. Examples::
 
         INORGANIC:GOLD
-        CREATURE:HUMAN:BLOOD
-        PLANT:MUSHROOM_HELMET_PLUMP:DRINK
+        CREATURE_MAT:HUMAN:BLOOD
+        PLANT_MAT:MUSHROOM_HELMET_PLUMP:DRINK
         WATER
 
 ``--onStrike``

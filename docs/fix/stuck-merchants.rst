@@ -12,6 +12,12 @@ enter the map.
 This script should not be run if any merchants are on the map, so using it with
 `repeat` is not recommended.
 
+.. note::
+    `fix/retrieve-units` is the alternative: it forces the stuck merchants to
+    enter the map instead of dismissing them, so the caravan is kept. It also
+    brings in every other unit waiting to enter, such as invaders, and the
+    merchants may arrive without their goods.
+
 Usage
 -----
 

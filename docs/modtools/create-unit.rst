@@ -80,11 +80,11 @@ Usage
             quotation marks. This can also be done to increase
             legibility when specifying multiple items.
         examples:
-            -equip [ RING:CREATURE:DWARF:BONE:3 ]
+            -equip [ RING:CREATURE_MAT:DWARF:BONE:3 ]
                 3 dwarf bone rings
             -equip [ ITEM_WEAPON_PICK:INORGANIC:IRON ]
                 1 iron pick
-            -equip [ "ITEM_SHIELD_BUCKLER:PLANT:OAK:WOOD" "AMULET:AMBER" ]
+            -equip [ "ITEM_SHIELD_BUCKLER:PLANT_MAT:OAK:WOOD" "AMULET:AMBER" ]
                 1 oaken buckler and 1 amber amulet
 
     -skills [ SKILL:LEVEL ... ]
