@@ -26,7 +26,7 @@ Examples
 
 * "likes alabaster and willow wood"::
 
-    assign-preferences --reset --likematerial [ INORGANIC:ALABASTER PLANT:WILLOW:WOOD ]
+    assign-preferences --reset --likematerial [ INORGANIC:ALABASTER PLANT_MAT:WILLOW:WOOD ]
 
 * "likes sparrows for their ..."::
 
@@ -34,7 +34,7 @@ Examples
 
 * "prefers to consume dwarven wine, olives and yak"::
 
-    assign-preferences --reset --likefood [ PLANT:MUSHROOM_HELMET_PLUMP:DRINK PLANT:OLIVE:FRUIT CREATURE_MAT:YAK:MUSCLE ]
+    assign-preferences --reset --likefood [ PLANT_MAT:MUSHROOM_HELMET_PLUMP:DRINK PLANT_MAT:OLIVE:FRUIT CREATURE_MAT:YAK:MUSCLE ]
 
 * "absolutely detests jumping spiders::
 
@@ -80,7 +80,7 @@ brackets can be omitted.
     cloth. Please include the full tokens, not just a part.
 ``--likecreature [ <token> [<token> ...] ]``
     For this preference, you can just list the species as the token. For
-    example, a creature token can be something like ``CREATURE:SPARROW:SKIN``.
+    example, a creature material might be something like ``CREATURE_MAT:SPARROW:SKIN``.
     Here, you can just say ``SPARROW``.
 ``--likefood [ <token> [<token> ...] ]``
     This usually contains at least a type of alcohol. It can also be a type of

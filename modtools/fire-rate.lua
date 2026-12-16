@@ -48,7 +48,7 @@ Modifiers:
   argument, this will apply to the material that the weapon is made of, whereas
   with the ``-throw`` argument this will apply to the material being thrown (or
   fired, in the case of interactions). This is optional.
-  Format examples: "CREATURE:COW:MILK", "PLANT:MUSHROOM_HELMET_PLUMP:DRINK",
+  Format examples: "CREATURE_MAT:COW:MILK", "PLANT_MAT:MUSHROOM_HELMET_PLUMP:DRINK",
   "INORGANIC:GOLD", "VOMIT"
 :-fortBase <integer> -advBase <integer>:
   Set the base fire rate for the weapon in ticks to use in the respective mode

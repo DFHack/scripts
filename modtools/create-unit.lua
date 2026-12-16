@@ -709,7 +709,7 @@ function getItemTypeFromStr(itemTypeStr)
 end
 
 function extractEquipmentDetail(equipmentStr)
--- equipmentStr example: "ITEM_SHIELD_BUCKLER:PLANT:OAK:WOOD:2"
+-- equipmentStr example: "ITEM_SHIELD_BUCKLER:PLANT_MAT:OAK:WOOD:2"
   local equipDetail = {}
   local raw = {}
   for str in string.gmatch(equipmentStr, '([^:]+)') do -- break it up at colons
@@ -734,8 +734,8 @@ function extractEquipmentDetail(equipmentStr)
       matStr = matStr .. ":" .. raw[3]
       quantityIdx = 4 -- expected position of the quantity str
     else
---    example: PLANT:OAK:WOOD
---    example: CREATURE:DWARF:BONE
+--    example: PLANT_MAT:OAK:WOOD
+--    example: CREATURE_MAT:DWARF:BONE
       matStr = matStr .. ":" .. raw[3] -- placed here so as to make it show up in the following qerror message
       if not raw[4] then
         print(equipmentStr)

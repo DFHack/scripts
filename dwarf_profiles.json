@@ -24,8 +24,8 @@
                 "INORGANIC:AMETHYST"
             ],
             "LIKEFOOD": [
-                "PLANT:GRASS_TAIL_PIG:DRINK",
-                "CREATURE:GOAT:CHEESE"
+                "PLANT_MAT:GRASS_TAIL_PIG:DRINK",
+                "CREATURE_MAT:GOAT:CHEESE"
             ],
             "LIKECREATURE": [
                 "BIRD_GOOSE"
@@ -89,8 +89,8 @@
                 "INORGANIC:PLASTER"
             ],
             "LIKEFOOD": [
-                "PLANT:MUSHROOM_HELMET_PLUMP:DRINK",
-                "PLANT:BLUEBERRY:FRUIT"
+                "PLANT_MAT:MUSHROOM_HELMET_PLUMP:DRINK",
+                "PLANT_MAT:BLUEBERRY:FRUIT"
             ],
             "HATECREATURE": [
                 "SPIDER_BROWN_RECLUSE"
@@ -154,7 +154,7 @@
                 "ITEM_TRAPCOMP:ITEM_TRAPCOMP_ENORMOUSCORKSCREW"
             ],
             "LIKEFOOD": [
-                "CREATURE:HONEY_BEE:MEAD"
+                "CREATURE_MAT:HONEY_BEE:MEAD"
             ],
             "LIKESHAPE": [
                 "CIRCLE"
@@ -212,8 +212,8 @@
                 "ITEM_WEAPON:ITEM_WEAPON_HAMMER_WAR"
             ],
             "LIKEFOOD": [
-                "CREATURE:HORSE:MUSCLE",
-                "PLANT:GRASS_TAIL_PIG:DRINK"
+                "CREATURE_MAT:HORSE:MUSCLE",
+                "PLANT_MAT:GRASS_TAIL_PIG:DRINK"
             ],
             "LIKETREE": [
                 "CEDAR"
@@ -242,17 +242,17 @@
                 "INORGANIC:OBSIDIAN",
                 "INORGANIC:COPPER",
                 "INORGANIC:AMETHYST",
-                "PLANT:WILLOW:WOOD",
+                "PLANT_MAT:WILLOW:WOOD",
                 "GLASS_CLEAR",
-                "CREATURE:COW:LEATHER",
-                "CREATURE:GOAT_MOUNTAIN:HORN",
-                "CREATURE:WILD_BOAR:IVORY",
+                "CREATURE_MAT:COW:LEATHER",
+                "CREATURE_MAT:GOAT_MOUNTAIN:HORN",
+                "CREATURE_MAT:WILD_BOAR:IVORY",
                 "AMBER",
-                "CREATURE:DEER:BONE",
-                "CREATURE:POND_TURTLE:SHELL",
-                "CREATURE:SPIDER_CAVE:SILK",
-                "CREATURE:SHEEP:HAIR",
-                "PLANT:COTTON:THREAD"
+                "CREATURE_MAT:DEER:BONE",
+                "CREATURE_MAT:POND_TURTLE:SHELL",
+                "CREATURE_MAT:SPIDER_CAVE:SILK",
+                "CREATURE_MAT:SHEEP:HAIR",
+                "PLANT_MAT:COTTON:THREAD"
             ],
             "LIKEITEM": [
                 "ITEM_WEAPON:ITEM_WEAPON_AXE_BATTLE",
@@ -264,28 +264,28 @@
                 "ITEM_TOOL:ITEM_TOOL_KNIFE_CARVING"
             ],
             "LIKEFOOD": [
-                "CREATURE:HORSE:MUSCLE",
-                "CREATURE:MUSSEL:MUSCLE",
-                "CREATURE:SHEEP:CHEESE",
-                "PLANT:BERRIES_STRAW:FRUIT",
-                "PLANT:GRAPE:DRINK",
-                "creature:COW:MILK",
-                "PLANT:POD_SWEET:EXTRACT",
-                "PLANT:BUSH_QUARRY:SEED",
-                "PLANT:BUSH_QUARRY:LEAF",
-                "PLANT:OLIVE:FRUIT",
-                "CREATURE:BUMBLEBEE:HONEY",
-                "CREATURE:HONEY_BEE:MEAD"
+                "CREATURE_MAT:HORSE:MUSCLE",
+                "CREATURE_MAT:MUSSEL:MUSCLE",
+                "CREATURE_MAT:SHEEP:CHEESE",
+                "PLANT_MAT:BERRIES_STRAW:FRUIT",
+                "PLANT_MAT:GRAPE:DRINK",
+                "CREATURE_MAT:COW:MILK",
+                "PLANT_MAT:POD_SWEET:EXTRACT",
+                "PLANT_MAT:BUSH_QUARRY:SEED",
+                "PLANT_MAT:BUSH_QUARRY:LEAF",
+                "PLANT_MAT:OLIVE:FRUIT",
+                "CREATURE_MAT:BUMBLEBEE:HONEY",
+                "CREATURE_MAT:HONEY_BEE:MEAD"
             ],
             "LIKECREATURE": [
                 "DOG",
-                "CREATURE:bird_cardinal"
+                "BIRD_CARDINAL"
             ],
             "LIKEPLANT": [
-                "PLANT:BLUEBERRY:STRUCTURAL"
+                "BLUEBERRY"
             ],
             "LIKETREE": [
-                "PLANT:OAK:STRUCTURAL"
+                "OAK"
             ],
             "LIKECOLOR": [
                 "AQUA"
