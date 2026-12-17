@@ -30,6 +30,8 @@ Template for new versions:
 
 ## New Features
 
+- `gui/liquids`: "Drag" and "Click" paint modes have a brush radius option, and can toggle between square and round brushes
+
 ## Fixes
 - `caravan`: ``caravan happy`` no longer resets unrelated caravan state, which could break tribute caravans
 - `caravan`: ``caravan extend`` now rejects a negative number of days and no longer overflows the time remaining when given a large number of days
@@ -39,6 +41,8 @@ Template for new versions:
 - `quickfort`: ``.csv`` blueprints and ``aliases.txt`` files that start with a UTF-8 byte order mark (as written by some spreadsheet apps and editors) now have their first line read correctly
 - `autonick`: a UTF-8 byte order mark at the start of ``autonick.txt`` is no longer included in the first name
 - `gui/control-panel`: settings in control panel ``.init`` files from 50.11-r4 and earlier are migrated even when the file starts with a UTF-8 byte order mark
+
+- `gui/liquids`: Match initial paint mode with what's shown
 
 ## Misc Improvements
 
