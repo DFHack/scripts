@@ -29,7 +29,7 @@ local names = {}
 -- grab list, put in array
 local path = dfhack.getDFPath () .. "/dfhack-config/autonick.txt";
 for line in io.lines(path) do
-    line = line:trim()
+    line = line:gsub('^\xEF\xBB\xBF', ''):trim() -- ignore UTF-8 BOM
     if (line ~= "")
     and (not line:startswith('#'))
     and (not seen[line]) then

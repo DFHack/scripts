@@ -57,7 +57,7 @@ local function parse_lines(fname, line_fn)
     local ok, f = pcall(io.open, fname)
     if not ok or not f then return end
     for line in f:lines() do
-        line = line:trim()
+        line = line:gsub('^\xEF\xBB\xBF', ''):trim() -- ignore UTF-8 BOM
         if #line > 0 and not line:startswith('#') then
             line_fn(line)
         end
