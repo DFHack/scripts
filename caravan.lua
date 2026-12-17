@@ -94,26 +94,11 @@ end
 
 function commands.leave(...)
     for id, car in pairs(caravans_from_ids{...}) do
-        car.trade_state = df.caravan_state.T_trade_state.Leaving
-    end
-    local still_needs_broker = false
-    for _,car in ipairs(caravans) do
         if car.trade_state == df.caravan_state.T_trade_state.Approaching or
             car.trade_state == df.caravan_state.T_trade_state.AtDepot
         then
-            still_needs_broker = true
-            break
-        end
-    end
-    if not still_needs_broker then
-        for _,depot in ipairs(df.global.world.buildings.other.TRADE_DEPOT) do
-            depot.trade_flags.trader_requested = false
-            for _, job in ipairs(depot.jobs) do
-                if job.job_type == df.job_type.TradeAtDepot then
-                    dfhack.job.removeJob(job)
-                    break
-                end
-            end
+            -- the game starts its own departure when the timer reaches zero
+            car.time_remaining = 1
         end
     end
 end

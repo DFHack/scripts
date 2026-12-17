@@ -34,6 +34,7 @@ Template for new versions:
 - `caravan`: ``caravan happy`` no longer resets unrelated caravan state, which could break tribute caravans
 - `caravan`: ``caravan extend`` now rejects a negative number of days and no longer overflows the time remaining when given a large number of days
 - `makeown`: converting a merchant now marks the caravan it came with for cleanup
+- `caravan`: ``caravan leave`` now lets the game run its own departure, so the departure is announced and the caravan's report reaches its civilization
 - various: adjusted examples for creature/plant materials to match Bay12's canonical format
 
 ## Misc Improvements
