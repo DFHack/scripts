@@ -31,6 +31,8 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `forbid`: running it without a command now lists forbidden items, and ``forbid list`` is documented
+- `forbid`: ``forbid all -h`` and ``forbid unreachable -h`` now only show the help instead of also forbidding items, and unknown commands report an error
 
 ## Misc Improvements
 
