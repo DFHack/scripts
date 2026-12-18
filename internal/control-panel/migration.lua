@@ -8,6 +8,7 @@
 -- from Steam as DFHack and not as DF
 
 local argparse = require('argparse')
+local dialogs = require('gui.dialogs')
 local registry = reqscript('internal/control-panel/registry')
 
 -- init files
