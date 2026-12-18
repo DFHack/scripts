@@ -29,6 +29,7 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `locate-ore`: find any vein mineral by name (e.g. ``locate-ore coal_bituminous``), and list them all with ``--minerals``
 
 ## Fixes
 - `locate-ore`: count and pick from every tile of a vein, not only the tiles on the west edge of each 16x16 map block

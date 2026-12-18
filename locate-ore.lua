@@ -1,4 +1,4 @@
--- Scan the map for ore veins
+-- Scan the map for ore and other mineral veins
 
 local argparse = require('argparse')
 
@@ -78,7 +78,7 @@ local function findOres(opts, check_designation, target_ore)
             end
 
             local ino_raw = df.global.world.raws.inorganics.all[bevent.inorganic_mat]
-            if not ino_raw.flags.METAL_ORE then
+            if not target_ore and not opts.minerals and not ino_raw.flags.METAL_ORE then
                 goto skipevent
             end
 
@@ -129,14 +129,12 @@ end
 
 local function getOreDescription(opts, vein)
     local visible = opts.all and '' or 'visible '
-    local str = ('%5d %stile(s) of %s ('):format(#vein.positions, visible, tostring(vein.inorganic_id):lower())
+    local str = ('%5d %stile(s) of %s'):format(#vein.positions, visible, tostring(vein.inorganic_id):lower())
+    local metals = {}
     for _, mat_index in ipairs(vein.metal_ore.mat_index) do
-        local metal_raw = df.global.world.raws.inorganics.all[mat_index]
-        str = ('%s%s, '):format(str, string.lower(metal_raw.id))
+        table.insert(metals, df.global.world.raws.inorganics.all[mat_index].id:lower())
     end
-
-    str = str:gsub(', %s*$', '') .. ')'
-    return str
+    return #metals > 0 and ('%s (%s)'):format(str, table.concat(metals, ', ')) or str
 end
 
 local function selectOreTile(opts, target_ore)
@@ -155,11 +153,13 @@ end
 local opts = {
     all=false,
     help=false,
+    minerals=false,
 }
 
 local positionals = argparse.processArgsGetopt({...}, {
     {'a', 'all', handler=function() opts.all = true end},
     {'h', 'help', handler=function() opts.help = true end},
+    {'m', 'minerals', handler=function() opts.minerals = true end},
 })
 
 local target_ore = positionals[1]
