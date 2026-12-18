@@ -72,9 +72,21 @@ end
 local function findOres(opts, check_designation, target_ore)
     local ore_types = {}
     for _, block in ipairs(df.global.world.map.map_blocks) do
+        local veins = {}
         for _, bevent in ipairs(block.block_events) do
-            if bevent:getType() ~= df.block_square_event_type.mineral then
-                goto skipevent
+            if bevent:getType() == df.block_square_event_type.mineral then
+                table.insert(veins, bevent)
+            end
+        end
+        -- a tile belongs to the last vein that covers it, as in DF's own tile lookup and prospect
+        local later = {}
+        for y=0,15 do later[y] = 0 end
+        for i=#veins,1,-1 do
+            local bevent, own = veins[i], {}
+            local bits = bevent.tile_bitmask.bits
+            for y=0,15 do
+                own[y] = bits[y] & ~later[y]
+                later[y] = later[y] | bits[y]
             end
 
             local ino_raw = df.global.world.raws.inorganics.all[bevent.inorganic_mat]
@@ -96,7 +108,7 @@ local function findOres(opts, check_designation, target_ore)
                     }).positions
                 local block_pos = block.map_pos
                 for y=0,15 do
-                    local row = bevent.tile_bitmask.bits[y]
+                    local row = own[y]
                     for x=0,15 do
                         if row & (1 << x) ~= 0 then
                             local pos = xyz2pos(block_pos.x + x, block_pos.y + y, block_pos.z)
