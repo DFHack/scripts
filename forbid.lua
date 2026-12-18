@@ -26,9 +26,15 @@ local positionals = argparse.processArgsGetopt(args, {
 
 if positionals[1] == "help" or options.help then
     print(dfhack.script_help())
+    return
 end
 
-if positionals[1] == "list" then
+local command = positionals[1] or "list"
+if command ~= "list" and command ~= "all" and command ~= "unreachable" then
+    qerror(("Unknown command: %s"):format(command))
+end
+
+if command == "list" then
     local forbidden_items = getForbiddenItems()
     local sorted_items = {}
     local item_sum = 0
@@ -55,7 +61,7 @@ if positionals[1] == "list" then
     end
 end
 
-if positionals[1] == "all" then
+if command == "all" then
     print("Forbidding all items on the map...")
 
     local count = 0
@@ -67,7 +73,7 @@ if positionals[1] == "all" then
     print(("Forbade %s items, you can unforbid them by running `unforbid all`"):format(count))
 end
 
-if positionals[1] == "unreachable" then
+if command == "unreachable" then
     print("Forbidding all unreachable items on the map...")
 
     local citizens = dfhack.units.getCitizens(true)
