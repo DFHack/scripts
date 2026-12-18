@@ -35,21 +35,20 @@ local months =
 }
 
 function print_time_info()
-    --Fortress mode counts 1200 ticks per day and 403200 per year
-    --Adventurer mode counts 86400 ticks to a day and 29030400 ticks per year
-    --Twelve months per year, 28 days to every month, 336 days per year
-    local julian_day = df.global.cur_year_tick // 1200 + 1
-    local month = julian_day // 28 + 1 --days and months are 1-indexed
-    local day = julian_day % 28
-
-    local time_of_day = df.global.cur_year_tick_advmode // 336
+    --A day is 1200 ticks of 72 seconds. Adventure mode splits each tick into 144 half-second steps
+    --and counts them in adventure.tick_counter; fortress mode moves whole ticks.
+    local time_of_day = dfhack.world.ReadCurrentTick() % 1200 * 72
+    if dfhack.world.isAdventureMode() then
+        time_of_day = time_of_day + df.global.adventure.tick_counter // 2
+    end
     local second = time_of_day % 60
     local minute = time_of_day // 60 % 60
     local hour = time_of_day // 3600 % 24
+    local month = dfhack.world.ReadCurrentMonth() + 1
 
     print('Time:')
     print(('    The time is %02d:%02d:%02d'):format(hour, minute, second))
-    print(('    The date is %03d-%02d-%02d'):format(df.global.cur_year, month, day))
+    print(('    The date is %03d-%02d-%02d'):format(df.global.cur_year, month, dfhack.world.ReadCurrentDay()))
     print('    It is the month of '..months[month])
 
     local eras = df.global.world.history.eras
