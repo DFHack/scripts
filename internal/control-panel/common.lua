@@ -1,5 +1,6 @@
 --@module = true
 
+local argparse = require('argparse')
 local helpdb = require('helpdb')
 local json = require('json')
 local migration = reqscript('internal/control-panel/migration')

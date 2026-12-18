@@ -31,6 +31,7 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `control-panel`: fix error when setting ``true`` or ``false`` preferences from the commandline
 
 ## Misc Improvements
 
