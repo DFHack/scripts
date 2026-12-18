@@ -31,6 +31,7 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `position`: the last day of each month no longer shows as day 0 of the next month, the last day of the year no longer errors, and the clock shows the time of day instead of a count that wraps each season
 
 ## Misc Improvements
 
