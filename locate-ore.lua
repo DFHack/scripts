@@ -98,7 +98,7 @@ local function findOres(opts, check_designation, target_ore)
                 for y=0,15 do
                     local row = bevent.tile_bitmask.bits[y]
                     for x=0,15 do
-                        if row & (1 << x) == 1 then
+                        if row & (1 << x) ~= 0 then
                             local pos = xyz2pos(block_pos.x + x, block_pos.y + y, block_pos.z)
                             if isValidMineralTile(opts, pos, check_designation) then
                                 table.insert(positions, pos)
