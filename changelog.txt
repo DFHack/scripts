@@ -31,6 +31,7 @@ Template for new versions:
 ## New Features
 
 ## Fixes
+- `force`: ``force Caravan`` now refuses to send a second caravan from a civ that already has one on the map, unless ``--force`` is given
 
 ## Misc Improvements
 

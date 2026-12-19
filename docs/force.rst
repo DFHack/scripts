@@ -14,11 +14,15 @@ Usage
 
 ::
 
-    force <event> [<civ id>]
+    force <event> [<civ id>] [--force]
     force Wildlife [all]
 
 The civ id is only used for ``Diplomat`` and ``Caravan`` events, and defaults
 to the player civilization if not specified.
+
+``force Caravan`` refuses to send a caravan while one from the same civ is
+still on its way, trading, or leaving, since the game would treat the second
+one as part of the first. Add ``--force`` to send it anyway.
 
 The default civ IDs that you are likely to be interested in are:
 
