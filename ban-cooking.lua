@@ -186,7 +186,6 @@ end
 
 funcs.brew = function()
     for _, p in ipairs(df.global.world.raws.plants.all) do
-        if p.material_defs.type.drink == -1 or p.material_defs.idx.drink == -1 then goto continue end
         for _, m in ipairs(p.material) do
             if m.id == "STRUCTURAL" then
                 if m.flags.EDIBLE_COOKED then
@@ -214,8 +213,6 @@ funcs.brew = function()
                 end
             end
         end
-
-        ::continue::
     end
 end
 
@@ -237,7 +234,6 @@ end
 
 funcs.thread = function()
     for _, p in ipairs(df.global.world.raws.plants.all) do
-        if p.material_defs.idx.thread == -1 then goto continue end
         for _, m in ipairs(p.material) do
             if m.id == "STRUCTURAL" then
                 if m.flags.EDIBLE_COOKED then
@@ -264,8 +260,6 @@ funcs.thread = function()
                 end
             end
         end
-
-        ::continue::
     end
 end
 
