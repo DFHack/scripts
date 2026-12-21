@@ -145,8 +145,14 @@ end
 
 funcs.seeds = function()
     for _, p in ipairs(df.global.world.raws.plants.all) do
-        if p.material_defs.type.seed == -1 or p.material_defs.idx.seed == -1 or p.flags.TREE then goto continue end
-        ban_cooking(p.name .. ' seeds', p.material_defs.type.seed, p.material_defs.idx.seed, df.item_type.SEEDS, -1)
+        if p.material_defs.type.seed ~= -1 and p.material_defs.idx.seed ~= -1 and not p.flags.TREE then
+            ban_cooking(p.name .. ' seeds', p.material_defs.type.seed, p.material_defs.idx.seed, df.item_type.SEEDS, -1)
+        end
+    end
+end
+
+funcs.seed_sources = function()
+    for _, p in ipairs(df.global.world.raws.plants.all) do
         for _, m in ipairs(p.material) do
             if m.id == "STRUCTURAL" then
                 if m.flags.EDIBLE_COOKED then
@@ -175,8 +181,6 @@ funcs.seeds = function()
                 end
             end
         end
-
-        ::continue::
     end
 end
 
