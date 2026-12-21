@@ -157,7 +157,7 @@ funcs.seed_sources = function()
         local b_type = p.material_defs.type.basic_mat
         local b_idx = p.material_defs.idx.basic_mat
         local b_mat = dfhack.matinfo.decode(b_type, b_idx).material
-        
+
         if b_mat.flags.EDIBLE_COOKED then
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if s.value == "SEED_MAT" then
@@ -165,7 +165,7 @@ funcs.seed_sources = function()
                 end
             end
         end
-        
+
         for k, g in ipairs(p.growths) do
             local matinfo = dfhack.matinfo.decode(g)
             local m = matinfo.material
@@ -187,7 +187,7 @@ funcs.brew = function()
         local b_type = p.material_defs.type.basic_mat
         local b_idx = p.material_defs.idx.basic_mat
         local b_mat = dfhack.matinfo.decode(b_type, b_idx).material
-        
+
         if b_mat.flags.EDIBLE_COOKED then
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if s.value == "DRINK_MAT" then
@@ -195,7 +195,7 @@ funcs.brew = function()
                 end
             end
         end
-        
+
         for k, g in ipairs(p.growths) do
             local matinfo = dfhack.matinfo.decode(g)
             local m = matinfo.material
@@ -221,19 +221,18 @@ funcs.mill = function()
         STARCH_MAT = true,
         PRESS_LIQUID_MAT = true,
     }
-    
+
     for _, p in ipairs(df.global.world.raws.plants.all) do
         local b_type = p.material_defs.type.basic_mat
         local b_idx = p.material_defs.idx.basic_mat
         local b_mat = dfhack.matinfo.decode(b_type, b_idx).material
-        
+
         if b_mat.flags.EDIBLE_COOKED then
-            
             -- MILL always uses the BASIC_MAT as the reagent
             if p.material_defs.idx.mill ~= -1 then
                 ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
             end
-            
+
             -- Handle milling that is defined through MRPs
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if mill_products[s.value] then
@@ -241,7 +240,7 @@ funcs.mill = function()
                 end
             end
         end
-        
+
         for k, g in ipairs(p.growths) do
             local matinfo = dfhack.matinfo.decode(g)
             local m = matinfo.material
@@ -264,24 +263,24 @@ funcs.thread = function()
         PRESS_PAPER_MAT = true,
         THREAD_MAT = true,
     }
-    
+
     for _, p in ipairs(df.global.world.raws.plants.all) do
         -- Get the properties of the BASIC_MAT directly instead of assuming it's a local material with the STRUCTURAL ID
         local b_type = p.material_defs.type.basic_mat
         local b_idx = p.material_defs.idx.basic_mat
         local b_mat = dfhack.matinfo.decode(b_type, b_idx).material
-        
+
         if b_mat.flags.EDIBLE_COOKED then
             if p.material_defs.idx.thread ~= -1 then
                 ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
             end
-            
+
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if fiber_products[s.value] then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
                 end
             end
-            
+
             -- Papyrus uses REACTION_CLASS instead of an MRP
             for _, s in ipairs(b_mat.reaction_class) do
                 if fiber_products[s.value] then
@@ -289,7 +288,7 @@ funcs.thread = function()
                 end
             end
         end
-        
+
         for k, g in ipairs(p.growths) do
             local matinfo = dfhack.matinfo.decode(g)
             local m = matinfo.material
