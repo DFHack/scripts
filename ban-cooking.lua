@@ -162,6 +162,7 @@ funcs.seed_sources = function()
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if s.value == "SEED_MAT" then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
+                    break
                 end
             end
         end
@@ -170,12 +171,11 @@ funcs.seed_sources = function()
             local matinfo = dfhack.matinfo.decode(g)
             local m = matinfo.material
             if m.flags.EDIBLE_COOKED then
-                local has_seed = false
                 for _, s in ipairs(m.reaction_product.id) do
-                    has_seed = has_seed or s.value == "SEED_MAT"
-                end
-                if has_seed then
-                    ban_cooking(p.name .. ' ' .. m.id, matinfo.type, matinfo.index, df.item_type.PLANT_GROWTH, k)
+                    if s.value == "SEED_MAT" then
+                        ban_cooking(p.name .. ' ' .. m.id, matinfo.type, matinfo.index, df.item_type.PLANT_GROWTH, k)
+                        break
+                    end
                 end
             end
         end
@@ -192,6 +192,7 @@ funcs.brew = function()
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if s.value == "DRINK_MAT" then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
+                    break
                 end
             end
         end
@@ -237,6 +238,7 @@ funcs.mill = function()
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if mill_products[s.value] then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
+                    break
                 end
             end
         end
@@ -265,7 +267,6 @@ funcs.thread = function()
     }
 
     for _, p in ipairs(df.global.world.raws.plants.all) do
-        -- Get the properties of the BASIC_MAT directly instead of assuming it's a local material with the STRUCTURAL ID
         local b_type = p.material_defs.type.basic_mat
         local b_idx = p.material_defs.idx.basic_mat
         local b_mat = dfhack.matinfo.decode(b_type, b_idx).material
@@ -278,6 +279,7 @@ funcs.thread = function()
             for _, s in ipairs(b_mat.reaction_product.id) do
                 if fiber_products[s.value] then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
+                    break
                 end
             end
 
@@ -285,6 +287,7 @@ funcs.thread = function()
             for _, s in ipairs(b_mat.reaction_class) do
                 if fiber_products[s.value] then
                     ban_cooking(p.name .. ' ' .. b_mat.id, b_type, b_idx, df.item_type.PLANT, -1)
+                    break
                 end
             end
         end
