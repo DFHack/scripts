@@ -33,6 +33,8 @@ Template for new versions:
 ## Fixes
 
 ## Misc Improvements
+- `ban-cooking`: Split ``ban-cooking seeds`` into 'seeds' and 'seed_sources' to allow banning just seeds or seed-giving items
+- `ban-cooking`: Better support for modded plants using materials defined without LOCAL_PLANT_MAT
 
 ## Removed
 

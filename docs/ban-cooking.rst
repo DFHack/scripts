@@ -45,7 +45,8 @@ Valid types are:
 - ``milk``
 - ``mill`` (millable plants)
 - ``oil``
-- ``seeds`` (plantable seeds and items producing seeds)
+- ``seeds`` (plantable seeds)
+- ``seed_sources`` (items producing seeds)
 - ``tallow``
 - ``thread``
 
