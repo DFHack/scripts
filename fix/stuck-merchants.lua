@@ -38,6 +38,13 @@ function dismissMerchants(args)
             ))
             if not dry_run then
                 u.flags1.left = true
+                -- the merchant left its caravan; let the game finalize it
+                for _,car in ipairs(df.global.plotinfo.caravans) do
+                    if car.entity == u.civ_id then
+                        car.flags.check_cleanup = true
+                        break
+                    end
+                end
             end
         end
     end
