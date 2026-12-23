@@ -29,6 +29,7 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `caravan`: new ``caravan finalize`` command lets the game finalize caravans that left but were never cleaned up
 
 ## Fixes
 

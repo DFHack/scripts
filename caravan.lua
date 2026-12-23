@@ -103,6 +103,46 @@ function commands.leave(...)
     end
 end
 
+-- the game finalizes a caravan when check_cleanup is set and none of its merchants are left
+local function has_merchants(car)
+    for _, unit in ipairs(df.global.world.units.active) do
+        if unit.flags1.merchant and unit.civ_id == car.entity and not unit.flags1.left
+            and not (unit.flags2.killed or unit.flags2.slaughter)
+        then
+            return true
+        end
+    end
+    return false
+end
+
+function commands.finalize(...)
+    local args = {...}
+    local dry_run = false
+    for i = #args, 1, -1 do
+        if args[i] == '-n' or args[i] == '--dry-run' then
+            dry_run = true
+            table.remove(args, i)
+        end
+    end
+    for id, car in pairs(caravans_from_ids(args)) do
+        local status
+        if car.time_remaining > 0 and
+            (car.trade_state == df.caravan_state.T_trade_state.Approaching or
+             car.trade_state == df.caravan_state.T_trade_state.AtDepot)
+        then
+            status = 'pending'
+        elseif has_merchants(car) then
+            status = 'blocked'
+        else
+            status = 'finalizable'
+            if not dry_run then
+                car.flags.check_cleanup = true
+            end
+        end
+        print(('%d: %s'):format(id, status))
+    end
+end
+
 local function isDisconnectedPackAnimal(unit)
     if unit.following then
         local dragger = unit.following
