@@ -18,15 +18,17 @@ end
 function dismissMerchants(args)
     local dry_run = false
     for _, arg in pairs(args) do
-        if args[1]:match('-h') or args[1]:match('help') then
+        if arg:match('-h') or arg:match('help') then
             print(dfhack.script_help())
             return
-        elseif args[1]:match('-n') or args[1]:match('dry') then
+        elseif arg:match('-n') or arg:match('dry') then
             dry_run = true
         end
     end
     for _,u in pairs(df.global.world.units.active) do
-        if u.flags1.merchant and not dfhack.units.isActive (u) then
+        if u.flags1.merchant and not dfhack.units.isActive (u) and not u.flags1.left
+            and not (u.flags2.killed or u.flags2.slaughter)
+        then
             print(('%s unit %d: %s (%s), civ %d (%s, %s)'):format(
                 dry_run and 'Would remove' or 'Removing',
                 u.id,
