@@ -29,6 +29,7 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `caravan`: new ``caravan finalize`` command lets the game finalize caravans that left but were never cleaned up
 
 ## Fixes
 - `forbid`: running it without a command now lists forbidden items, and ``forbid list`` is documented
