@@ -23,17 +23,10 @@ local function clean_item_ownership()
     end
 end
 
-local room_types = {
-    [df.civzone_type.Bedroom]=true,
-    [df.civzone_type.Office]=true,
-    [df.civzone_type.DiningHall]=true,
-    [df.civzone_type.Tomb]=true,
-}
-
 local function relink_zones()
     -- don't loop over buildings.other.ZONE_BEDROOM etc.: they can still list a deleted zone, and reading it crashes
     for _,zone in ipairs(df.global.world.buildings.all) do
-        if not df.building_civzonest:is_instance(zone) or not room_types[zone.type] then goto continue end
+        if not df.building_civzonest:is_instance(zone) then goto continue end
         local unit = dfhack.buildings.getOwner(zone)
         if not unit then goto continue end
         if not utils.linear_index(unit.owned_buildings, zone.id, 'id') then
