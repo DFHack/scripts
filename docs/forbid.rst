@@ -13,6 +13,8 @@ Usage
 
 ::
 
-    forbid
+    forbid [list]
     forbid all
     forbid unreachable
+
+``forbid`` and ``forbid list`` list the forbidden items on the map by type.
