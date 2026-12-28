@@ -20,6 +20,7 @@ Usage
     caravan happy [<ids>]
     caravan leave [<ids>]
     caravan unload
+    caravan finalize [-n] [<ids>]
 
 Commands listed with the argument ``[<ids>]`` can take multiple
 (space-separated) caravan IDs (see ``caravan list`` to get the IDs). If no IDs
@@ -44,6 +45,12 @@ Examples
     Makes caravans pack up and leave immediately.
 ``caravan unload``
     Fix a caravan that got spooked by wildlife and refuses to fully unload.
+``caravan finalize``
+    Let the game finalize caravans that are no longer trading and whose
+    merchants have all left or died. Each caravan is reported as ``pending``
+    (still trading), ``blocked`` (some of its merchants are still on the map or
+    waiting to enter) or ``finalizable``. With ``-n`` (``--dry-run``), only
+    report.
 
 Overlays
 --------
