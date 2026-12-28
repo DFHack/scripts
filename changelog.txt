@@ -35,6 +35,8 @@ Template for new versions:
 - `forbid`: ``forbid all -h`` and ``forbid unreachable -h`` now only show the help instead of also forbidding items, and unknown commands report an error
 
 ## Misc Improvements
+- `ban-cooking`: Split ``ban-cooking seeds`` into 'seeds' and 'seed_sources' to allow banning just seeds or seed-giving items
+- `ban-cooking`: Better support for modded plants using materials defined without LOCAL_PLANT_MAT
 
 ## Removed
 
