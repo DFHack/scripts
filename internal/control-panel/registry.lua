@@ -232,6 +232,14 @@ PREFERENCES_BY_IDX = {
         set_fn=dfhack.internal.setSuppressDuplicateKeyboardEvents,
     },
     {
+        name='BLOCK_MULTITHREADING',
+        label='Keep DF multithreading off',
+        desc='Force DF\'s multithreading off, since it may crash the game, even if DF asks and you say Yes. To undo, also turn it on in DF\'s settings.',
+        default=false,
+        get_fn=dfhack.internal.getBlockMultithreading,
+        set_fn=dfhack.internal.setBlockMultithreading,
+    },
+    {
         name='DOUBLE_CLICK_MS',
         label='Mouse double click speed (ms)',
         desc='How long to wait for the second click of a double click, in ms.',

@@ -29,6 +29,7 @@ Template for new versions:
 ## New Tools
 
 ## New Features
+- `gui/control-panel`: new preference "Keep DF multithreading off", since DF's multithreaded line-of-sight code may crash the game or corrupt data
 - `locate-ore`: find any vein mineral by name (e.g. ``locate-ore coal_bituminous``), and list them all with ``--minerals``
 
 ## Fixes
