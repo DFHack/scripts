@@ -32,12 +32,11 @@ Template for new versions:
 - `locate-ore`: find any vein mineral by name (e.g. ``locate-ore coal_bituminous``), and list them all with ``--minerals``
 
 ## Fixes
+- `fix/stuck-merchants`: dead merchants and merchants already dismissed are no longer dismissed again, and ``-n`` and ``-h`` work in any argument position
 - `force`: ``force Caravan`` now refuses to send a second caravan from a civ that already has one on the map, unless ``--force`` is given
 - `locate-ore`: count and pick from every tile of a vein, not only the tiles on the west edge of each 16x16 map block
 - `locate-ore`: count a tile only for the vein the game has there, so tiles where a later vein overwrote the ore are no longer counted or picked
 - `caravan`: new ``caravan finalize`` command lets the game finalize caravans that left but were never cleaned up
-
-## Fixes
 - `load-save`: works again on the current title screen, which takes only mouse clicks
 - `control-panel`: if an old config file cannot be overwritten during config migration, show the error instead of breaking `control-panel` and `gui/control-panel` and starting none of the tools they manage
 - `control-panel`: fix error when setting ``true`` or ``false`` preferences from the commandline
