@@ -1,4 +1,4 @@
--- Scan the map for ore veins
+-- Scan the map for ore and other mineral veins
 
 local argparse = require('argparse')
 
@@ -72,13 +72,25 @@ end
 local function findOres(opts, check_designation, target_ore)
     local ore_types = {}
     for _, block in ipairs(df.global.world.map.map_blocks) do
+        local veins = {}
         for _, bevent in ipairs(block.block_events) do
-            if bevent:getType() ~= df.block_square_event_type.mineral then
-                goto skipevent
+            if bevent:getType() == df.block_square_event_type.mineral then
+                table.insert(veins, bevent)
+            end
+        end
+        -- a tile belongs to the last vein that covers it, as in DF's own tile lookup and prospect
+        local later = {}
+        for y=0,15 do later[y] = 0 end
+        for i=#veins,1,-1 do
+            local bevent, own = veins[i], {}
+            local bits = bevent.tile_bitmask.bits
+            for y=0,15 do
+                own[y] = bits[y] & ~later[y]
+                later[y] = later[y] | bits[y]
             end
 
             local ino_raw = df.global.world.raws.inorganics.all[bevent.inorganic_mat]
-            if not ino_raw.flags.METAL_ORE then
+            if not target_ore and not opts.minerals and not ino_raw.flags.METAL_ORE then
                 goto skipevent
             end
 
@@ -96,9 +108,9 @@ local function findOres(opts, check_designation, target_ore)
                     }).positions
                 local block_pos = block.map_pos
                 for y=0,15 do
-                    local row = bevent.tile_bitmask.bits[y]
+                    local row = own[y]
                     for x=0,15 do
-                        if row & (1 << x) == 1 then
+                        if row & (1 << x) ~= 0 then
                             local pos = xyz2pos(block_pos.x + x, block_pos.y + y, block_pos.z)
                             if isValidMineralTile(opts, pos, check_designation) then
                                 table.insert(positions, pos)
@@ -129,14 +141,12 @@ end
 
 local function getOreDescription(opts, vein)
     local visible = opts.all and '' or 'visible '
-    local str = ('%5d %stile(s) of %s ('):format(#vein.positions, visible, tostring(vein.inorganic_id):lower())
+    local str = ('%5d %stile(s) of %s'):format(#vein.positions, visible, tostring(vein.inorganic_id):lower())
+    local metals = {}
     for _, mat_index in ipairs(vein.metal_ore.mat_index) do
-        local metal_raw = df.global.world.raws.inorganics.all[mat_index]
-        str = ('%s%s, '):format(str, string.lower(metal_raw.id))
+        table.insert(metals, df.global.world.raws.inorganics.all[mat_index].id:lower())
     end
-
-    str = str:gsub(', %s*$', '') .. ')'
-    return str
+    return #metals > 0 and ('%s (%s)'):format(str, table.concat(metals, ', ')) or str
 end
 
 local function selectOreTile(opts, target_ore)
@@ -155,11 +165,13 @@ end
 local opts = {
     all=false,
     help=false,
+    minerals=false,
 }
 
 local positionals = argparse.processArgsGetopt({...}, {
     {'a', 'all', handler=function() opts.all = true end},
     {'h', 'help', handler=function() opts.help = true end},
+    {'m', 'minerals', handler=function() opts.minerals = true end},
 })
 
 local target_ore = positionals[1]

@@ -30,10 +30,25 @@ Template for new versions:
 
 ## New Features
 - `item`: new ``--here`` option to act only on the items on the tile of the selected item or under the keyboard cursor
+- `locate-ore`: find any vein mineral by name (e.g. ``locate-ore coal_bituminous``), and list them all with ``--minerals``
 
 ## Fixes
+- `force`: ``force Caravan`` now refuses to send a second caravan from a civ that already has one on the map, unless ``--force`` is given
+- `locate-ore`: count and pick from every tile of a vein, not only the tiles on the west edge of each 16x16 map block
+- `locate-ore`: count a tile only for the vein the game has there, so tiles where a later vein overwrote the ore are no longer counted or picked
+- `caravan`: new ``caravan finalize`` command lets the game finalize caravans that left but were never cleaned up
+
+## Fixes
+- `load-save`: works again on the current title screen, which takes only mouse clicks
+- `control-panel`: if an old config file cannot be overwritten during config migration, show the error instead of breaking `control-panel` and `gui/control-panel` and starting none of the tools they manage
+- `control-panel`: fix error when setting ``true`` or ``false`` preferences from the commandline
+- `position`: the last day of each month no longer shows as day 0 of the next month, the last day of the year no longer errors, and the clock shows the time of day instead of a count that wraps each season
+- `forbid`: running it without a command now lists forbidden items, and ``forbid list`` is documented
+- `forbid`: ``forbid all -h`` and ``forbid unreachable -h`` now only show the help instead of also forbidding items, and unknown commands report an error
 
 ## Misc Improvements
+- `ban-cooking`: Split ``ban-cooking seeds`` into 'seeds' and 'seed_sources' to allow banning just seeds or seed-giving items
+- `ban-cooking`: Better support for modded plants using materials defined without LOCAL_PLANT_MAT
 
 ## Removed
 
