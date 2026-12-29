@@ -101,7 +101,7 @@ function condition_type(tab, match, negate)
     if type(match) == "string" then
         pred = function (item) return df.item_type[item:getType()] == string.upper(match) end
     elseif type(match) == "number" then
-        pred = function (item) return item:getType() == type end
+        pred = function (item) return item:getType() == match end
     else error("match argument must be string or number")
     end
     addPositiveOrNegative(tab, pred, negate)
