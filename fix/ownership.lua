@@ -23,26 +23,19 @@ local function clean_item_ownership()
     end
 end
 
-local other = df.global.world.buildings.other
-local zone_vecs = {
-    other.ZONE_BEDROOM,
-    other.ZONE_OFFICE,
-    other.ZONE_DINING_HALL,
-    other.ZONE_TOMB,
-}
 local function relink_zones()
-    for _,zones in ipairs(zone_vecs) do
-        for _,zone in ipairs(zones) do
-            local unit = dfhack.buildings.getOwner(zone)
-            if not unit then goto continue end
-            if not utils.linear_index(unit.owned_buildings, zone.id, 'id') then
-                print(('fix/ownership: Restoring %s ownership link for %s'):format(
-                    df.civzone_type[zone:getSubtype()], dfhack.df2console(dfhack.units.getReadableName(unit))))
-                dfhack.buildings.setOwner(zone, nil)
-                dfhack.buildings.setOwner(zone, unit)
-            end
-            ::continue::
+    -- don't loop over buildings.other.ZONE_BEDROOM etc.: they can still list a deleted zone, and reading it crashes
+    for _,zone in ipairs(df.global.world.buildings.all) do
+        if not df.building_civzonest:is_instance(zone) then goto continue end
+        local unit = dfhack.buildings.getOwner(zone)
+        if not unit then goto continue end
+        if not utils.linear_index(unit.owned_buildings, zone.id, 'id') then
+            print(('fix/ownership: Restoring %s ownership link for %s'):format(
+                df.civzone_type[zone:getSubtype()], dfhack.df2console(dfhack.units.getReadableName(unit))))
+            dfhack.buildings.setOwner(zone, nil)
+            dfhack.buildings.setOwner(zone, unit)
         end
+        ::continue::
     end
 end
 
