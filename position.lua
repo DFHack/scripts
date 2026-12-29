@@ -35,17 +35,21 @@ local months =
 }
 
 function print_time_info()
-    --Fortress mode counts 1200 ticks per day and 403200 per year
-    --Adventurer mode counts 86400 ticks to a day and 29030400 ticks per year
-    --Twelve months per year, 28 days to every month, 336 days per year
-    local julian_day = df.global.cur_year_tick // 1200 + 1
-    local month = julian_day // 28 + 1 --days and months are 1-indexed
-    local day = julian_day % 28
-
-    local time_of_day = df.global.cur_year_tick_advmode // 336
+    -- A Dwarf Fortress day is 1200 ticks, roughly equivalent to minutes.
+    -- Fortress mode advances the simulation by whole ticks.
+    -- Adventure mode further splits each tick into 144 adventure-mode ticks,
+    -- very roughly equivalent to half-second steps.
+    -- The calculations below convert these units into real-world time units:
+    -- hours, minutes, and seconds.  Note that 1200*144/2 == 24*60*60.
+    local time_of_day = dfhack.world.ReadCurrentTick() % 1200 * 72
+    if dfhack.world.isAdventureMode() then
+        time_of_day = time_of_day + df.global.adventure.tick_counter // 2
+    end
     local second = time_of_day % 60
     local minute = time_of_day // 60 % 60
     local hour = time_of_day // 3600 % 24
+    local month = dfhack.world.ReadCurrentMonth() + 1
+    local day = dfhack.world.ReadCurrentDay()
 
     print('Time:')
     print(('    The time is %02d:%02d:%02d'):format(hour, minute, second))

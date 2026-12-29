@@ -1,3 +1,4 @@
+local argparse = require('argparse')
 local wildlife = reqscript('fix/wildlife')
 
 local function findCiv(civ)
@@ -9,7 +10,10 @@ local function findCiv(civ)
     end
 end
 
-local args = { ... }
+local opts = {}
+local args = argparse.processArgsGetopt({...}, {
+    {nil, 'force', handler=function() opts.force = true end},
+})
 if #args < 1 then qerror('missing event type') end
 if args[1]:find('help') then
     print(dfhack.script_help())
@@ -43,6 +47,13 @@ if eventType == 'Caravan' or eventType == 'Diplomat' then
     civ = findCiv(args[2] or 'player')
     if not civ then
         qerror('unable to find civilization: '..tostring(civ))
+    end
+    if eventType == 'Caravan' and not opts.force then
+        for _, caravan in ipairs(df.global.plotinfo.caravans) do
+            if caravan.entity == civ.id then
+                qerror('a caravan from this civilization is already active; use --force to send another anyway')
+            end
+        end
     end
 elseif eventType == 'Migrants' then
     civ = findCiv('player')
