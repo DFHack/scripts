@@ -94,6 +94,41 @@ function condition_burrow(tab,burrow, negate)
 end
 
 --- @param tab conditions
+--- @param pos coord
+--- @param negate { negate : boolean }|nil
+function condition_position(tab, pos, negate)
+    local pred = function(item)
+        return same_xyz(pos, xyz2pos(dfhack.items.getPosition(item))) and not is_held_by_unit(item)
+    end
+    addPositiveOrNegative(tab, pred, negate)
+end
+
+--- @param item item
+--- @return boolean
+function is_held_by_unit(item)
+    while item do
+        if dfhack.items.getHolderUnit(item) then return true end
+        item = dfhack.items.getContainer(item)
+    end
+    return false
+end
+
+--- The tile for --here: the selected item's, else the keyboard cursor's.
+--- The selected item goes first: the cursor keeps its position in views that don't show it.
+--- @return coord
+function get_here_pos()
+    local item = dfhack.gui.getSelectedItem(true)
+    if item and is_held_by_unit(item) then
+        qerror('--here: the selected item is carried by a creature; select an item on the ground')
+    end
+    local pos = item and xyz2pos(dfhack.items.getPosition(item)) or require('gui.dwarfmode').getCursorPos()
+    if not pos or pos.x < 0 then
+        qerror('--here needs a selected item on the map or the keyboard cursor')
+    end
+    return pos
+end
+
+--- @param tab conditions
 --- @param match number|string
 --- @param negate { negate : boolean }|nil
 function condition_type(tab, match, negate)
@@ -427,6 +462,11 @@ local positionals = argparse.processArgsGetopt({ ... }, {
         local burrow = dfhack.burrows.findByName(name,true)
         if burrow then condition_burrow(conditions, burrow, { negate = true })
         else qerror('burrow '..name..' not found') end
+    end
+  },
+  { nil, 'here',
+    handler = function ()
+        condition_position(conditions, get_here_pos())
     end
   },
   { 'r', 'reachable',

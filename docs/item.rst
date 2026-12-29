@@ -48,6 +48,10 @@ Examples
     Unforbid/reclaim all logs inside the burrow named "Cavern1" (Hint: use 3D
     flood-fill to create a burrow covering an entire cavern layer).
 
+``item forbid --here``
+    Forbid all items on the tile of the selected item (or, with nothing
+    selected, under the keyboard cursor).
+
 ``item melt -t weapon -m steel --max-quality 3``
     Designate all steel weapons whose core quality is at most superior for
     melting.
@@ -85,6 +89,12 @@ Options
 
 ``-o``, ``--outside <burrow>``
     Only include items outside the given burrow.
+
+``--here``
+    Only include items on the tile of the selected item or, if no item is
+    selected, under the keyboard cursor. Items in containers on that tile count
+    as being on it. Items carried by a creature standing there do not.
+    The keyboard cursor keeps its position in views that don't show it.
 
 ``-r``, ``--reachable``
     Only include items reachable by one of your citizens.
@@ -185,6 +195,10 @@ the filter is described.
 * ``condition_burrow(tab, burrow, negate)``
     Corresponds to ``--inside``. The ``burrow`` argument must be a burrow
     object, not a string.
+
+* ``condition_position(tab, pos, negate)``
+    Corresponds to ``--here``: items lying on the tile ``pos`` (a coord), not
+    carried by a creature.
 
 * ``condition_type(tab, match, negate)``
     If ``match`` is a string, this corresponds to ``--type <match>``. Also
