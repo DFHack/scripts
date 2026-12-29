@@ -1,3 +1,4 @@
+config.mode = 'fortress'
 config.target = 'item'
 
 local item = reqscript('item')
@@ -74,5 +75,18 @@ function test.here_needs_cursor_or_selected_item()
         expect.error_match('needs a selected item', function()
             dfhack.run_script('item', 'count', '--here')
         end)
+    end)
+end
+
+function test.here_filters_the_command()
+    local _, on_ground = item.execute('count', {function(it) return it.flags.on_ground end}, {}, true)
+    local selected = on_ground[1]
+    local conds = {}
+    item.condition_position(conds, xyz2pos(dfhack.items.getPosition(selected)))
+    local here, everywhere = item.execute('count', conds, {}), item.execute('count', {}, {})
+    expect.lt(here, everywhere, 'needs items on other tiles')
+    mock.patch(dfhack.gui, 'getSelectedItem', mock.func(selected), function()
+        local output = dfhack.run_command_silent('item', 'count', '--here')
+        expect.eq(here, tonumber(output:match('%d+')))
     end)
 end

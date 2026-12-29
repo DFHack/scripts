@@ -94,6 +94,7 @@ Options
     Only include items on the tile of the selected item or, if no item is
     selected, under the keyboard cursor. Items in containers on that tile count
     as being on it. Items carried by a creature standing there do not.
+    The keyboard cursor keeps its position in views that don't show it.
 
 ``-r``, ``--reachable``
     Only include items reachable by one of your citizens.
