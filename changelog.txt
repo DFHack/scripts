@@ -27,6 +27,7 @@ Template for new versions:
 # Future
 
 ## New Tools
+- `autosave`: automatically save the game every N minutes of real time
 
 ## New Features
 - `locate-ore`: find any vein mineral by name (e.g. ``locate-ore coal_bituminous``), and list them all with ``--minerals``
