@@ -3,11 +3,12 @@ adaptation
 
 .. dfhack-tool::
     :summary: Adjust a unit's cave adaptation level.
-    :tags: fort armok units
+    :tags: adventure fort armok units
 
-Cave adaptation (or adaption) increases for a unit when they spend time underground. If it reaches a high enough level, the unit will be affected when
-View or set the level of cavern adaptation for the selected unit or the whole
-fort.
+Cave adaptation (or adaption) increases for a unit when they spend time
+underground. If it reaches a high enough level, the unit will feel sick when
+they go out into the sunlight. View or set the level of cave adaptation for the
+selected unit or, in fortress mode, for the whole fort.
 
 Usage
 -----
@@ -32,4 +33,4 @@ Options
 -------
 
 ``-a``, ``--all``
-    Apply to all citizens and residents.
+    Apply to all citizens and residents. Only available in fortress mode.

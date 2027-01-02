@@ -28,9 +28,12 @@ local function set_one(unit, value)
 end
 
 local function get_units(all)
+    if all and not dfhack.world.isFortressMode() then
+        qerror('--all requires fortress mode; please select a unit instead')
+    end
     local units = all and dfhack.units.getCitizens() or {dfhack.gui.getSelectedUnit(true)}
     if #units == 0 then
-        qerror('Please select a unit or specify the --all option')
+        qerror(all and 'No citizens or residents found' or 'Please select a unit or, in fortress mode, specify the --all option')
     end
     return units
 end
